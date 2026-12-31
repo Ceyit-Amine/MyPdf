@@ -25,6 +25,10 @@
 
 The installer is unsigned. Windows may show an unknown publisher warning. You can verify the file using the SHA-256 checksum in the [release notes](https://github.com/Ceyit-Amine/MyPdf/releases/latest).
 
+[Code signing policy](SIGNING.md) · [Privacy](SIGNING.md#privacy)
+
+To uninstall, open **Windows Settings → Apps → Installed apps**, select **MyPdf** and choose **Uninstall**.
+
 ## Reading
 
 Open a second document in a tab, or return to **Home** without closing your files. Star a recent file to keep it in **Favorites**.
