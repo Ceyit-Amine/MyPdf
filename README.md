@@ -4,6 +4,11 @@
 <h1 align="center">MyPdf</h1>
 <p align="center"><strong>A Windows PDF reader with a quiet reading view and a separate workspace for editing.</strong></p>
 <p align="center">
+  <a href="https://github.com/Ceyit-Amine/MyPdf/releases/latest/download/MyPdf-Setup.msi"><img src="screenshots/download-windows.svg" width="294" alt="Download MyPdf for Windows x64 (MSI)"></a>
+  <br>
+  Windows x64 · <a href="https://github.com/Ceyit-Amine/MyPdf/releases/latest/download/MyPdf-Setup.msi">MyPdf-Setup.msi</a> · <a href="https://github.com/Ceyit-Amine/MyPdf/releases/latest">Release notes and checksum</a>
+</p>
+<p align="center">
   <a href="#reading">Reading</a> ·
   <a href="#pdf-tools">PDF tools</a> ·
   <a href="#shortcuts">Shortcuts</a> ·
@@ -13,9 +18,16 @@
 
 ![MyPdf Home in light mode with a PDF drop area, recent files and a Favorites sidebar](screenshots/home-light.png)
 
-Drop a PDF anywhere in the window to start reading. Open a second document in a tab, or return to **Home** without closing your files. Star a recent file to keep it in **Favorites**.
+## Install on Windows
+
+1. [Download MyPdf-Setup.msi](https://github.com/Ceyit-Amine/MyPdf/releases/latest/download/MyPdf-Setup.msi) and open it to install MyPdf for your Windows account.
+2. Launch **MyPdf** from the Start menu or desktop and drop a PDF into the window.
+
+The installer is unsigned. Windows may show an unknown publisher warning. You can verify the file using the SHA-256 checksum in the [release notes](https://github.com/Ceyit-Amine/MyPdf/releases/latest).
 
 ## Reading
+
+Open a second document in a tab, or return to **Home** without closing your files. Star a recent file to keep it in **Favorites**.
 
 - **Fit to width.** Resize the window and the page follows. A narrow margin and a soft shadow separate each page from the background.
 - **Continuous scrolling.** Use the mouse wheel, touchpad or Page Down. Read mode hides both scrollbars and prepares up to four pages ahead, depending on page size and zoom.
