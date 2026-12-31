@@ -4,7 +4,7 @@
 
 **A Windows PDF reader for long documents and late nights.** Open a PDF, resize the window, and keep reading. The page fits the available width, with a narrow margin and a soft shadow. Editing tools stay out of the way until you need them.
 
-![MyPdf Home in dark mode with a drop area, favorites and recent files](screenshots/home.jpg)
+![MyPdf Home in light mode with a drop area, favorites and recent files](screenshots/home.jpg)
 
 ## Reading
 
