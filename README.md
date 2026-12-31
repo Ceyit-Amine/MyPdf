@@ -13,6 +13,7 @@ Drop a PDF onto the window or press **Ctrl+O**. Open another document with the p
 | Feature | How it works |
 | --- | --- |
 | Fit to width | Pages resize with the window. Scroll with the wheel, touchpad or Page Down without a visible scrollbar in Read mode. |
+| Continuous reading | MyPdf prepares up to four pages ahead and reuses the parsed PDF. At higher zoom levels it requests fewer pages to limit memory use. |
 | Night reading | Dark mode gives the page a charcoal background and soft light text. Scans and pictures change on screen too. Switch to Light for original colors. |
 | Find | Press **Ctrl+F** to search the current PDF. |
 | Favorites | Star a recent file to keep it in the sidebar. |

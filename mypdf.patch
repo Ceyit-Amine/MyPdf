@@ -827,10 +827,10 @@ index d7af230..01bfae4 100644
  pub fn for_command(id: &str) -> Option<&'static Link> {
      LINKS.iter().find(|l| l.command == id)
 diff --git a/crates/render/src/pixels.rs b/crates/render/src/pixels.rs
-index ff686ce..1ed3dbc 100644
+index ff686ce..0f130df 100644
 --- a/crates/render/src/pixels.rs
 +++ b/crates/render/src/pixels.rs
-@@ -10,6 +10,27 @@ use std::ops::Deref;
+@@ -10,6 +10,32 @@ use std::ops::Deref;
  pub struct Pixels(Vec<u32>);
  
  impl Pixels {
@@ -843,6 +843,11 @@ index ff686ce..1ed3dbc 100644
 +    pub fn night_view(mut self) -> Self {
 +        let [pr, pg, pb] = Self::NIGHT_PAPER;
 +        for word in &mut self.0 {
++            // Most of a text page is blank paper. Skip channel math for it.
++            if *word == u32::MAX {
++                *word = u32::from_ne_bytes([pr, pg, pb, 255]);
++                continue;
++            }
 +            let [r, g, b, a] = word.to_ne_bytes();
 +            let lo = r.min(g).min(b);
 +            let hi = r.max(g).max(b);
@@ -858,7 +863,7 @@ index ff686ce..1ed3dbc 100644
      /// Zeroed pixels for a `width` × `height` raster; `None` when the size overflows.
      pub(crate) fn zeroed(width: usize, height: usize) -> Option<Self> {
          #[cfg(test)]
-@@ -42,6 +63,18 @@ impl From<Vec<u32>> for Pixels {
+@@ -42,6 +68,18 @@ impl From<Vec<u32>> for Pixels {
      }
  }
  
@@ -1365,10 +1370,34 @@ index ff05745..c6796a9 100644
 +    let _ = Picture::svg("MyPdf".to_string(), MARK).extent(size).show(ui);
  }
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index 42a6d9b..87bbebc 100644
+index 42a6d9b..ece82ac 100644
 --- a/crates/ui-egui/src/canvas.rs
 +++ b/crates/ui-egui/src/canvas.rs
-@@ -2082,6 +2082,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+@@ -46,6 +46,7 @@ pub(crate) mod page_parts;
+ pub(crate) mod page_tools;
+ pub(crate) mod pictures;
+ mod presenter;
++mod read_ahead;
+ pub mod rulers;
+ pub mod scroll_speed;
+ mod selection;
+@@ -179,6 +180,7 @@ pub struct DocView {
+     pub(crate) revisions: PageRevisions,
+     /// Pages the renderer could not draw or cut at its limits, written by the render jobs.
+     pub(crate) reports: RenderReports,
++    reader_parser: pictures::ParserSlot,
+     /// What the page view's picture stores held and did in the last pass (written by [`document_area_at`]), for
+     /// automation between frames. No pass reads it to compute its result.
+     pub textures: TextureStatistics,
+@@ -667,6 +669,7 @@ impl DocView {
+             momentary_options: NavigationOptions::default(),
+             revisions: PageRevisions::default(),
+             reports: RenderReports::default(),
++            reader_parser: Default::default(),
+             textures: TextureStatistics::default(),
+             spacing: None,
+             viewport: Rect::NOTHING,
+@@ -2082,6 +2085,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
          return None;
      }
      // The room under the notice bars, inside the rect the caller gave.
@@ -1376,19 +1405,20 @@ index 42a6d9b..87bbebc 100644
      let rect = rect.intersect(ui.available_rect_before_wrap());
      let (ruler_outer, rect) =
          if app.show_rulers && !app.views[index].presenting() && !app.full_screen() { rulers::reserve(rect) } else { (None, rect) };
-@@ -2098,7 +2099,10 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+@@ -2098,7 +2102,11 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
      let allowed = doc.allows_annotation();
      let can_modify = doc.allows_modification();
      let form = doc.form.clone();
 -    let paper = app.session.reading_colors(doc_id).and_then(|c| c.params).map_or(Color32::WHITE, |p| {
 +    let source = DocPages::new(&app.session, doc_id).themed(ui);
++    let source = if reading { source.reuse_parser(&app.views[index].reader_parser) } else { source };
 +    let [r, g, b] = pdfcraft_render::Pixels::NIGHT_PAPER;
 +    let base = if source.night() { Color32::from_rgb(r, g, b) } else { Color32::WHITE };
 +    let paper = app.session.reading_colors(doc_id).and_then(|c| c.params).map_or(base, |p| {
          let [r, g, b] = p.background;
          Color32::from_rgb(r, g, b)
      });
-@@ -2108,6 +2112,10 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+@@ -2108,6 +2116,10 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
      let view = &mut app.views[index];
      // PLAN: assumed `page_tools::seen_tool(&PageSession, QuickTool) -> QuickTool`, the placing rule `page_tool`
      // applies (copied comments on the pointer make the page see Select), so the parts gate on the same tool.
@@ -1399,7 +1429,20 @@ index 42a6d9b..87bbebc 100644
      let tool = page_tools::seen_tool(&view.session, chosen);
      if preparing {
          crate::prepare::after_refresh(&mut view.session, &form);
-@@ -2245,16 +2253,31 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+@@ -2139,7 +2151,11 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+     // either.
+     let fill_screen = view.fills_screen();
+     let border = if view.view.page_gaps && app.show_page_edge_shadows && !fill_screen { PageBorder::DropShadow } else { PageBorder::None };
+-    let keep = view.session.presenter.keep_pages();
++    let mut keep = view.session.presenter.keep_pages();
++    // Avoid speculative renders during window drags and before the fit zoom settles.
++    if reading && view.view.continuous && !presenting && (view.viewport.width() - rect.width()).abs() < 0.5 {
++        read_ahead::extend(&mut keep, &view.page_sizes, view.current(), scale);
++    }
+     if view.momentary_options != navigation {
+         view.momentary = Momentary::new(navigation);
+         view.momentary_options = navigation;
+@@ -2245,16 +2261,28 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
          all_text,
          table_preview: table_preview.as_ref(),
      };
@@ -1410,25 +1453,22 @@ index 42a6d9b..87bbebc 100644
      let mut callbacks = PageCallbacks { session, momentary, cx: &cx, out: &mut body_out, parts: None, field_arrived: false };
      let out = ui
          .push_id(view_key, |ui| {
-+            // Keep the normal page metrics and ink. The scroll track lives entirely
-+            // in the outer gutter, outside the page and its shadow.
++            // Pixel rounding can produce horizontal overflow even in Fit::Width.
++            // Keep both scrollbar tracks outside the reader clip at every zoom.
 +            if reading && !fill_screen {
 +                let env = Env::of(ui);
 +                let gutter = env.tokens.size.icon.md + env.tokens.space.gap.tight;
 +                let mut clip = rect;
 +                clip.max.x -= gutter;
-+                if state.fit == Fit::None {
-+                    clip.max.y -= gutter;
-+                }
++                clip.max.y -= gutter;
 +                ui.shrink_clip_rect(clip);
 +            }
              PageView::new(tl!("Pages"), &source, state, DataColor::new(paper))
                  .navigation(navigation)
                  .border(border)
                  .pasteboard(surround)
-+                // The widget still prefetches the adjacent rows. Release older page
-+                // textures sooner during long reads and rapid viewport changes.
-+                .picture_reach(if reading { 0.35 } else { 1.0 })
++                // Retain nearby pages briefly when reversing direction.
++                .picture_reach(if reading { 1.5 } else { 1.0 })
                  .keep(&keep)
                  .pixel_aligned_pages()
                  .turn_per_line_event(cfg!(target_os = "windows"))
@@ -1483,6 +1523,26 @@ index 3c2126f..6473368 100644
              ),
              &[("n", &n.to_string()), ("page", &page)],
          )
+diff --git a/crates/ui-egui/src/canvas/cache.rs b/crates/ui-egui/src/canvas/cache.rs
+index b5abc48..2ff48f2 100644
+--- a/crates/ui-egui/src/canvas/cache.rs
++++ b/crates/ui-egui/src/canvas/cache.rs
+@@ -85,6 +85,7 @@ impl DocView {
+             let _dropped = queue.reprioritize(|_, _| None);
+         }
+         self.reports.clear();
++        self.reader_parser = Default::default();
+         // Marks a tool waits to make go with the selection: its glyphs may name other text now.
+         self.session.text.selection = None;
+         self.session.marks_waiting = None;
+@@ -103,6 +104,7 @@ impl DocView {
+     /// re-read its text, keep everything else.
+     pub fn page_changed(&mut self, page: usize) {
+         self.revisions.bump(page);
++        self.reader_parser = Default::default();
+         self.session.texts.remove(&page);
+         self.session.text_failed.remove(&page);
+         if let Some(queue) = &self.session.text_queue {
 diff --git a/crates/ui-egui/src/canvas/image_pick.rs b/crates/ui-egui/src/canvas/image_pick.rs
 index e1d032b..d9cb82d 100644
 --- a/crates/ui-egui/src/canvas/image_pick.rs
@@ -1588,22 +1648,57 @@ index 8c5fc38..9b7d6b4 100644
                  let line = visible.shrink2(Vec2::new(4.0, 0.0));
                  let mid = line.center().y;
 diff --git a/crates/ui-egui/src/canvas/pictures.rs b/crates/ui-egui/src/canvas/pictures.rs
-index 57c0abf..6707fa8 100644
+index 57c0abf..7f51167 100644
 --- a/crates/ui-egui/src/canvas/pictures.rs
 +++ b/crates/ui-egui/src/canvas/pictures.rs
-@@ -134,6 +134,7 @@ pub struct DocPages<'a> {
+@@ -125,6 +125,32 @@ impl RenderReports {
+     }
+ }
+ 
++/// One idle parser per open view. Workers take ownership under a short lock,
++/// render without the lock and return at most one parser. A busy worker never
++/// blocks a visible page. Display bytes and settings must both match.
++#[derive(Clone, Default)]
++pub(super) struct ParserSlot(Arc<Mutex<Option<IdleParser>>>);
++
++struct IdleParser {
++    bytes: Arc<Vec<u8>>,
++    config: RenderConfig,
++    renderer: PageRenderer,
++}
++
++impl ParserSlot {
++    fn take(&self, bytes: &Arc<Vec<u8>>, config: &RenderConfig) -> Option<PageRenderer> {
++        let cached = self.0.lock().unwrap_or_else(PoisonError::into_inner).take()?;
++        (Arc::ptr_eq(&cached.bytes, bytes) && &cached.config == config).then_some(cached.renderer)
++    }
++
++    fn put(&self, parser: IdleParser) {
++        let mut slot = self.0.lock().unwrap_or_else(PoisonError::into_inner);
++        if slot.is_none() {
++            *slot = Some(parser);
++        }
++    }
++}
++
+ /// One document's pages as a [`PageSource`] and the source of print previews. It owns what a render job reads, so
+ /// jobs outlive the pass that made them.
+ pub struct DocPages<'a> {
+@@ -134,6 +160,8 @@ pub struct DocPages<'a> {
      bytes: Arc<Vec<u8>>,
      config: RenderConfig,
      rotation: u16,
 +    night: bool,
++    parser: Option<ParserSlot>,
      revisions: Option<&'a PageRevisions>,
      reports: Option<RenderReports>,
  }
-@@ -149,11 +150,24 @@ impl<'a> DocPages<'a> {
+@@ -149,11 +177,30 @@ impl<'a> DocPages<'a> {
              bytes: document.map(|d| d.display.clone()).unwrap_or_default(),
              config: session.render_config(doc).unwrap_or_default(),
              rotation: 0,
 +            night: false,
++            parser: None,
              revisions: None,
              reports: None,
          }
@@ -1621,10 +1716,15 @@ index 57c0abf..6707fa8 100644
 +        self.night
 +    }
 +
++    pub(super) fn reuse_parser(mut self, parser: &ParserSlot) -> Self {
++        self.parser = Some(parser.clone());
++        self
++    }
++
      /// Shows the pages turned by the view's rotation (degrees clockwise).
      #[must_use]
      pub fn rotated(mut self, degrees: u16) -> Self {
-@@ -178,7 +192,7 @@ impl<'a> DocPages<'a> {
+@@ -178,7 +225,7 @@ impl<'a> DocPages<'a> {
      fn revision_of(&self, page: usize, request: &ThumbRequest, print: Option<bool>) -> Revision {
          let generation = self.revisions.map_or((self.generation, 0), |r| r.of(page));
          let region = request.region.map(|r| [r.min.x.to_bits(), r.min.y.to_bits(), r.max.x.to_bits(), r.max.y.to_bits()]);
@@ -1633,15 +1733,31 @@ index 57c0abf..6707fa8 100644
      }
  
      /// The job making `page` at `request`; `print` is `Some(grayscale)` for a print preview.
-@@ -205,6 +219,7 @@ impl<'a> DocPages<'a> {
+@@ -205,16 +252,22 @@ impl<'a> DocPages<'a> {
          // Installed faces draw on screen only: a print preview must match the printout.
          let config = if print.is_some() { self.config.clone() } else { self.config.clone().on_screen() };
          let tag = if print.is_some() { PRINT_TAG } else { 0 };
++        let parser = self.parser.clone();
 +        let night = self.night && print.is_none();
          let whole_page = tile.is_none();
          ThumbRender::Later(Box::new(move |cancel| {
              if cancel.is_cancelled() {
-@@ -239,7 +254,8 @@ impl<'a> DocPages<'a> {
+                 return Err(LoadFailure::Missing);
+             }
+-            let mut renderer = PageRenderer::new(bytes, config);
++            let mut renderer = parser.as_ref().and_then(|pool| pool.take(&bytes, &config))
++                .unwrap_or_else(|| PageRenderer::new(bytes.clone(), config.clone()));
+             let out = renderer.render(RenderRequest { page, kind: RequestKind::Pixels, tile, scale, tag, preview: false });
+             if cancel.is_cancelled() {
+                 return Err(LoadFailure::Missing);
+             }
++            if let Some(pool) = parser && out.error.is_none() {
++                pool.put(IdleParser { bytes, config, renderer });
++            }
+             if let Some(reports) = &reports {
+                 if out.warnings.contains(&RenderWarning::ContentTruncated) {
+                     reports.cut(page);
+@@ -239,7 +292,8 @@ impl<'a> DocPages<'a> {
              if size[0] == 0 || size[1] == 0 {
                  return Err(LoadFailure::Unreadable);
              }
@@ -1651,7 +1767,7 @@ index 57c0abf..6707fa8 100644
              Ok(LoadedPicture::Image(if print == Some(true) { grayscale(image) } else { image }))
          }))
      }
-@@ -248,6 +264,7 @@ impl<'a> DocPages<'a> {
+@@ -248,6 +302,7 @@ impl<'a> DocPages<'a> {
  impl PageSource for DocPages<'_> {
      fn page_revision(&self, page: usize) -> Option<PageRevision> {
          let (document, page) = self.revisions?.of(page);
