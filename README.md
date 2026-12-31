@@ -1,52 +1,60 @@
-<p align="center"><img src="src/assets/mypdf/MyPdf.png" alt="MyPdf glass M" width="88"></p>
+<p align="center">
+  <img src="src/assets/mypdf/MyPdf.png" width="84" alt="">
+</p>
+<h1 align="center">MyPdf</h1>
+<p align="center"><strong>A Windows PDF reader with a quiet reading view and a separate workspace for editing.</strong></p>
+<p align="center">
+  <a href="#reading">Reading</a> ·
+  <a href="#pdf-tools">PDF tools</a> ·
+  <a href="#shortcuts">Shortcuts</a> ·
+  <a href="#build-on-windows">Build on Windows</a> ·
+  <a href="#source-and-licenses">Source and licenses</a>
+</p>
 
-# MyPdf
+![MyPdf Home in light mode with a PDF drop area, recent files and a Favorites sidebar](screenshots/home-light.png)
 
-**A Windows PDF reader for long documents and late nights.** Open a PDF, resize the window, and keep reading. The page fits the available width, with a narrow margin and a soft shadow. Editing tools stay out of the way until you need them.
-
-![MyPdf Home in light mode with a drop area, favorites and recent files](screenshots/home-light.jpg)
+Drop a PDF anywhere in the window to start reading. Open a second document in a tab, or return to **Home** without closing your files. Star a recent file to keep it in **Favorites**.
 
 ## Reading
 
-Drop a PDF onto the window or press **Ctrl+O**. Open another document with the plus button, then move between tabs without leaving the reader. The Home button returns to the library while your documents stay open.
+- **Fit to width.** Resize the window and the page follows. A narrow margin and a soft shadow separate each page from the background.
+- **Continuous scrolling.** Use the mouse wheel, touchpad or Page Down. Read mode hides both scrollbars and prepares up to four pages ahead, depending on page size and zoom.
+- **Night reading.** Press **Ctrl+K** and choose **Dark gray** for charcoal pages and soft text. The theme also covers the title bar, sidebar and tools.
 
-| Feature | How it works |
+![MyPdf Home in dark mode with a matching Windows title bar and sidebar](screenshots/home-dark.png)
+
+> Dark mode also changes how photos and scans look on screen. Choose **Light gray** to check original colors. Saving and printing preserve the document colors. Custom **Reading Colors** settings take priority over the theme.
+
+## PDF tools
+
+Open **All Tools** from the sidebar or choose **Tools** above a document. Start with a recommended tool, or select **Pin a tool** to keep your frequently used actions together.
+
+![All Tools with recommended actions and a section for pinned tools](screenshots/all-tools.png)
+
+### Find the right tool
+
+| Task | Where to start |
 | --- | --- |
-| Fit to width | Pages resize with the window. Scroll with the wheel, touchpad or Page Down without a visible scrollbar in Read mode. |
-| Continuous reading | MyPdf prepares up to four pages ahead and reuses the parsed PDF. At higher zoom levels it requests fewer pages to limit memory use. |
-| Night reading | Dark mode gives the page a charcoal background and soft light text. Scans and pictures change on screen too. Switch to Light for original colors. |
-| Find | Press **Ctrl+F** to search the current PDF. |
-| Favorites | Star a recent file to keep it in the sidebar. |
-| Appearance | The Windows title bar, tabs, search fields and document area follow the selected theme. |
+| Rotate or remove pages before sharing a file | **Review** → **Organize pages** |
+| Highlight text or leave a sticky note | **Review** → **Add comments** |
+| Merge several documents into one PDF | **Create & Edit** → **Combine files** |
+| Add fields to a form or complete an existing one | **Forms & Sign** → **Prepare a form** or **Fill & Sign** |
+| Recognize text in scanned pages | **Convert & Protect** → **Scan & OCR** |
 
-![A sample field guide in a narrow window with Find open](screenshots/reader.jpg)
+![All six tool categories, including Production and Advanced, with their individual commands](screenshots/tool-categories.png)
 
-The night palette applies only to the display. Saving and printing preserve the document colors. Explicit Reading Colors preferences take priority.
+## Shortcuts
 
-## Tools and commands
-
-Choose **Tools** to organize pages, add comments, work with forms or combine files. Pin frequently used tools for quicker access. The grid rearranges itself as the window narrows.
-
-![Recommended tools and pinning in the dark tool catalog](screenshots/tools.jpg)
-
-<details>
-<summary>Compact layout and command search</summary>
-
-### Small windows
-
-![Light mode with a compact three-column tools grid](screenshots/compact.jpg)
-
-### Quick search
-
-Press **Ctrl+K** and type a command. Try **Light gray** or **Dark gray** to switch the interface and page colors.
-
-![Searching for a theme command in MyPdf](screenshots/search.jpg)
-
-</details>
+| Keys | Action |
+| --- | --- |
+| <kbd>Ctrl</kbd> + <kbd>O</kbd> | Open a PDF |
+| <kbd>Ctrl</kbd> + <kbd>F</kbd> | Find text in the current document |
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> | Search commands and themes |
+| <kbd>Page Down</kbd> / <kbd>Page Up</kbd> | Move forward or back in the document |
 
 ## Build on Windows
 
-Use PowerShell 7, Git, stable Rust for the MSVC target, Visual Studio 2022 C++ Build Tools and a Windows SDK. Run the commands from a Developer PowerShell with the compiler and resource tools available. The first build needs an internet connection for the pinned source and Cargo dependencies.
+Use **PowerShell 7**, Git, stable Rust with the MSVC toolchain, Visual Studio 2022 C++ Build Tools and a Windows SDK. Open a Developer PowerShell with the compiler and resource tools on your path. The first build downloads the pinned source revision and Cargo dependencies.
 
 ```powershell
 git clone https://github.com/Ceyit-Amine/MyPdf.git
@@ -56,19 +64,19 @@ cd MyPdf
 .\work\dist\MyPdf\MyPdf.exe
 ```
 
-The script builds a local executable. Optional OCR models and extra font packs are separate. The Windows installer definition is in [MyPdf.wxs](src/packaging/windows/MyPdf.wxs).
+The [build script](Build-MyPdf.ps1) creates a local executable in `work\dist\MyPdf`. Local builds do not update automatically. OCR models and extra font packs are separate. For installer packaging, see the [WiX definition](src/packaging/windows/MyPdf.wxs).
 
-## Source layout
+## Source and licenses
 
-This repository contains the MyPdf customization files and a patch against [PdfCraft at 04ca55b](https://github.com/storytold/pdfcraft/tree/04ca55ba5130260adc25934746d8f6a14d93fc09). [Prepare.ps1](Prepare.ps1) fetches that revision into an ignored `work/` directory, checks and applies the patch, and copies the MyPdf files over it. It stops if the directory already exists so local edits are preserved.
+MyPdf is an independent Windows customization of [PdfCraft](https://github.com/storytold/pdfcraft). This repository contains the MyPdf source files and integration patch. [Prepare.ps1](Prepare.ps1) fetches [upstream revision 04ca55b](https://github.com/storytold/pdfcraft/tree/04ca55ba5130260adc25934746d8f6a14d93fc09), checks and applies the patch, then copies the MyPdf files into `work/`.
 
-- [Home and tool catalog](src/crates/ui-egui/src/home.rs) contains the sidebar, favorites, recent files and responsive tool cards.
-- [MyPdf changes](mypdf.patch) covers the reader, theme, night rendering, window controls and desktop integration.
-- [Brand assets](src/assets/mypdf) contains the glass M artwork and multi-size Windows icon.
+| Project files | What they contain |
+| --- | --- |
+| [Home and tools](src/crates/ui-egui/src/home.rs) | Sidebar, favorites, recent files and tool cards |
+| [Page preloading](src/crates/ui-egui/src/canvas/read_ahead.rs) | Page and memory limits for continuous reading |
+| [Integration patch](mypdf.patch) | Reader layout, night rendering, window controls and desktop integration |
+| [App artwork](src/assets/mypdf) | MyPdf logo and Windows icons |
 
-Make changes to the matching files in `src/` or update the patch before committing. Changes made only inside `work/` are local.
+The preparation script stops if `work/` already exists. Git ignores that directory, so copy your changes back to `src/` or update the patch before committing.
 
-## Credits and licensing
-
-MyPdf is an independent customization of [PdfCraft](https://github.com/storytold/pdfcraft) by the ArtCraft Team and PdfCraft contributors. The project retains the upstream copyright and license notices. See [MIT](LICENSE-MIT), [Apache 2.0](LICENSE-APACHE) and [NOTICE](NOTICE). Third-party assets remain subject to their own licenses.
-
+MyPdf retains the copyright and license notices of the ArtCraft Team and PdfCraft contributors. See the [MIT license](LICENSE-MIT), [Apache License 2.0](LICENSE-APACHE) and [NOTICE](NOTICE). Third-party assets retain their own licenses.
