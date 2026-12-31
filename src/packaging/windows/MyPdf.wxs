@@ -1,0 +1,35 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="MyPdf" Manufacturer="MyPdf" Version="0.24.0" Scope="perUser"
+           UpgradeCode="C0DAD6C0-87BF-44B7-8287-5E893DD09B63" Compressed="yes">
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer MyPdf is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="low"/>
+    <Icon Id="MyPdf.ico" SourceFile="assets\mypdf\MyPdf.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="MyPdf.ico"/>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="Programs" Name="Programs">
+        <Directory Id="APPDIR" Name="MyPdf"/>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder"/>
+    <StandardDirectory Id="DesktopFolder"/>
+    <ComponentGroup Id="Reader" Directory="APPDIR">
+      <Component Id="ReaderExe" Guid="86D8C2AD-E105-49ED-B22E-099D8A348748">
+        <File Id="ReaderFile" Source="$(var.ReaderDir)\MyPdf.exe"/>
+        <RegistryValue Root="HKCU" Key="Software\MyPdf" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
+        <Shortcut Id="ReaderStart" Directory="ProgramMenuFolder" Name="MyPdf" Icon="MyPdf.ico" Target="[#ReaderFile]" WorkingDirectory="APPDIR"/>
+        <Shortcut Id="ReaderDesktop" Directory="DesktopFolder" Name="MyPdf" Icon="MyPdf.ico" Target="[#ReaderFile]" WorkingDirectory="APPDIR"/>
+        <RegistryValue Root="HKCU" Key="Software\Classes\MyPdf.Document" Value="MyPdf document" Type="string"/>
+        <RegistryValue Root="HKCU" Key="Software\Classes\MyPdf.Document\DefaultIcon" Value="&quot;[#ReaderFile]&quot;,0" Type="string"/>
+        <RegistryValue Root="HKCU" Key="Software\Classes\MyPdf.Document\shell\open\command" Value="&quot;[#ReaderFile]&quot; &quot;%1&quot;" Type="string"/>
+        <RegistryValue Root="HKCU" Key="Software\Classes\.pdf\OpenWithProgids" Name="MyPdf.Document" Value="" Type="string"/>
+        <RegistryValue Root="HKCU" Key="Software\MyPdf\Capabilities" Name="ApplicationName" Type="string" Value="MyPdf"/>
+        <RegistryValue Root="HKCU" Key="Software\MyPdf\Capabilities" Name="ApplicationDescription" Type="string" Value="Read and edit PDF files locally"/>
+        <RegistryValue Root="HKCU" Key="Software\MyPdf\Capabilities\FileAssociations" Name=".pdf" Type="string" Value="MyPdf.Document"/>
+        <RegistryValue Root="HKCU" Key="Software\RegisteredApplications" Name="MyPdf" Value="Software\MyPdf\Capabilities" Type="string"/>
+      </Component>
+      <Files Include="$(var.ReaderDir)\**"><Exclude Files="$(var.ReaderDir)\MyPdf.exe"/></Files>
+    </ComponentGroup>
+    <Feature Id="Main"><ComponentGroupRef Id="Reader"/></Feature>
+  </Package>
+</Wix>
+

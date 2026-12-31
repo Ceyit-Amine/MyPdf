@@ -1,0 +1,6 @@
+/work/
+/dist/
+/target/
+/log/
+*.pdf
+.env*

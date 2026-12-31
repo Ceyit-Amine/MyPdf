@@ -1,0 +1,2665 @@
+diff --git a/ATTRIBUTION.md b/ATTRIBUTION.md
+index 8339185..46732d9 100644
+--- a/ATTRIBUTION.md
++++ b/ATTRIBUTION.md
+@@ -4,7 +4,7 @@
+ 
+ Every asset PdfCraft includes, bundles or uses to build its published material, with its author, source and licence. The policy is in [AGENTS.md](AGENTS.md) §1. The machine-readable list, with the SHA-256 of every asset, is [ATTRIBUTION.toml](ATTRIBUTION.toml). Licence texts are kept beside the assets and summarised in [NOTICE](NOTICE).
+ 
+-## In this repository (140)
++## In this repository (144)
+ 
+ | Asset | Title | Author | Licence | Source | Used for |
+ |---|---|---|---|---|---|
+@@ -148,6 +148,10 @@ Every asset PdfCraft includes, bundles or uses to build its published material,
+ | `assets/icons/move-horizontal.svg` | Lucide icon "move-horizontal" | Lucide Contributors (portions Cole Bemis, Feather) | ISC AND MIT | https://github.com/lucide-icons/lucide (npm lucide-static 1.49.0, icons/move-horizontal.svg) | UI icon, embedded via crates/ui-egui/src/icons.rs |
+ | `assets/icons/panel-left.svg` | Lucide icon "panel-left" | Lucide Contributors (portions Cole Bemis, Feather) | ISC AND MIT | https://github.com/lucide-icons/lucide (npm lucide-static 1.49.0, icons/panel-left.svg) | UI icon, embedded via crates/ui-egui/src/icon_data.rs |
+ | `assets/icons/panel-right.svg` | Lucide icon "panel-right" | Lucide Contributors (portions Cole Bemis, Feather) | ISC AND MIT | https://github.com/lucide-icons/lucide (npm lucide-static 1.49.0, icons/panel-right.svg) | UI icon, embedded via crates/ui-egui/src/icon_data.rs |
++| `assets/mypdf/MyPdf.ico` | MyPdf glass M (ico) | MyPdf contributors | MIT OR Apache-2.0 | Glass M artwork supplied by the MyPdf owner, adapted for Windows | MyPdf desktop icon and reader branding |
++| `assets/mypdf/MyPdf.png` | MyPdf glass M (png) | MyPdf contributors | MIT OR Apache-2.0 | Glass M artwork supplied by the MyPdf owner, adapted for Windows | MyPdf desktop icon and reader branding |
++| `assets/mypdf/MyPdf.svg` | MyPdf glass M (svg) | MyPdf contributors | MIT OR Apache-2.0 | Glass M artwork supplied by the MyPdf owner, adapted for Windows | MyPdf desktop icon and reader branding |
++| `assets/mypdf/mark.rgba` | MyPdf glass M (rgba) | MyPdf contributors | MIT OR Apache-2.0 | Glass M artwork supplied by the MyPdf owner, adapted for Windows | MyPdf desktop icon and reader branding |
+ 
+ ## Compiled in through dependencies (24)
+ 
+diff --git a/ATTRIBUTION.toml b/ATTRIBUTION.toml
+index ca8f8b6..e87066c 100644
+--- a/ATTRIBUTION.toml
++++ b/ATTRIBUTION.toml
+@@ -2150,3 +2150,47 @@ kind = "icon"
+ usage = "UI icon, embedded via crates/ui-egui/src/icon_data.rs"
+ sha256 = "327d197328f9feb1f88c36c9db04e9b00fe717d877459f92fcd892f5e4c349fa"
+ 
++
++[[asset]]
++path = "assets/mypdf/MyPdf.ico"
++title = "MyPdf glass M (ico)"
++author = "MyPdf contributors"
++source = "Glass M artwork supplied by the MyPdf owner, adapted for Windows"
++licence = "MIT OR Apache-2.0"
++licence_file = "LICENSE-MIT"
++kind = "image"
++usage = "MyPdf desktop icon and reader branding"
++sha256 = "09e9402f0e24afcb0348db4cfa6e300550b5815e28a81cbcb4bfbd1d6577b465"
++
++[[asset]]
++path = "assets/mypdf/MyPdf.png"
++title = "MyPdf glass M (png)"
++author = "MyPdf contributors"
++source = "Glass M artwork supplied by the MyPdf owner, adapted for Windows"
++licence = "MIT OR Apache-2.0"
++licence_file = "LICENSE-MIT"
++kind = "image"
++usage = "MyPdf desktop icon and reader branding"
++sha256 = "e9f7842874feb04ad23d01e43d4f17d824083e300760356f1ca296abbac16e57"
++
++[[asset]]
++path = "assets/mypdf/MyPdf.svg"
++title = "MyPdf glass M (svg)"
++author = "MyPdf contributors"
++source = "Glass M artwork supplied by the MyPdf owner, adapted for Windows"
++licence = "MIT OR Apache-2.0"
++licence_file = "LICENSE-MIT"
++kind = "image"
++usage = "MyPdf desktop icon and reader branding"
++sha256 = "cd3c4174aba04dd4c89711dcaffedbd7cd872b97b6120617b65824ed6e266e5f"
++
++[[asset]]
++path = "assets/mypdf/mark.rgba"
++title = "MyPdf glass M (rgba)"
++author = "MyPdf contributors"
++source = "Glass M artwork supplied by the MyPdf owner, adapted for Windows"
++licence = "MIT OR Apache-2.0"
++licence_file = "LICENSE-MIT"
++kind = "image"
++usage = "MyPdf desktop icon and reader branding"
++sha256 = "148c253f77b88e16171443eee258fb6bfeb035819ea3d5d48453e132ceaaeb18"
+diff --git a/apps/pdfcraft/build.rs b/apps/pdfcraft/build.rs
+index 409ad99..b9d5402 100644
+--- a/apps/pdfcraft/build.rs
++++ b/apps/pdfcraft/build.rs
+@@ -25,7 +25,7 @@ const DELAY_LOADED: [&str; 2] = ["windows.data.pdf.dll", "prntvpt.dll"];
+ fn main() {
+     println!("cargo:rerun-if-changed=build.rs");
+     println!("cargo:rerun-if-changed=src/build_channel.rs");
+-    println!("cargo:rerun-if-changed=../../assets/app-icon/pdfcraft.ico");
++    println!("cargo:rerun-if-changed=../../assets/mypdf/MyPdf.ico");
+     println!("cargo:rerun-if-changed=../../assets/app-icon/pdfcraft-nightly.ico");
+     println!("cargo:rerun-if-changed=../../assets/app-icon/pdfcraft-document.ico");
+     println!("cargo:rerun-if-changed=src/windows_manifest.rs");
+@@ -71,11 +71,11 @@ fn main() {
+     let mut res = winresource::WindowsResource::new();
+     res.set_icon(build_channel::windows_icon_path(nightly))
+         .set_manifest(windows_manifest::WINDOWS_MANIFEST)
+-        .set("ProductName", if nightly { "PdfCraft Nightly" } else { "PdfCraft" })
+-        .set("FileDescription", if nightly { "PdfCraft Nightly PDF workbench" } else { "PdfCraft PDF workbench" })
++        .set("ProductName", if nightly { "PdfCraft Nightly" } else { "MyPdf" })
++        .set("FileDescription", if nightly { "PdfCraft Nightly PDF workbench" } else { "MyPdf Reader" })
+         .set("LegalCopyright", "Copyright (c) the PdfCraft contributors. MIT OR Apache-2.0.")
+-        .set("OriginalFilename", "pdfcraft.exe")
+-        .set("InternalName", "pdfcraft");
++        .set("OriginalFilename", "MyPdf.exe")
++        .set("InternalName", "mypdf");
+     if nightly {
+         // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
+         res.set("ProductVersion", &built_version);
+diff --git a/apps/pdfcraft/src/build_channel.rs b/apps/pdfcraft/src/build_channel.rs
+index d71d40f..48108d6 100644
+--- a/apps/pdfcraft/src/build_channel.rs
++++ b/apps/pdfcraft/src/build_channel.rs
+@@ -16,7 +16,7 @@ pub fn is_nightly_version(version: &str) -> bool {
+ }
+ 
+ pub fn windows_icon_path(nightly: bool) -> &'static str {
+-    if nightly { "../../assets/app-icon/pdfcraft-nightly.ico" } else { "../../assets/app-icon/pdfcraft.ico" }
++    if nightly { "../../assets/app-icon/pdfcraft-nightly.ico" } else { "../../assets/mypdf/MyPdf.ico" }
+ }
+ 
+ #[cfg(test)]
+@@ -25,7 +25,7 @@ mod tests {
+ 
+     #[test]
+     fn windows_resource_uses_the_flavor_specific_icon_without_changing_stable() {
+-        assert_eq!(windows_icon_path(false), "../../assets/app-icon/pdfcraft.ico");
++        assert_eq!(windows_icon_path(false), "../../assets/mypdf/MyPdf.ico");
+         assert_eq!(windows_icon_path(true), "../../assets/app-icon/pdfcraft-nightly.ico");
+     }
+ 
+diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
+index 11d2b3f..a8591f2 100644
+--- a/apps/pdfcraft/src/main.rs
++++ b/apps/pdfcraft/src/main.rs
+@@ -1,4 +1,4 @@
+-//! PdfCraft desktop app.
++//! MyPdf desktop app.
+ //!
+ //! Usage: `pdfcraft [options] [files…]` (`-h` / `--help` prints a short version of this, [`USAGE`]).
+ //! `--two-paged` opens each command-line PDF in noncontinuous two-page view, without changing defaults.
+@@ -13,12 +13,12 @@
+ //!  --page-gaps on|off  --default-page-gaps on|off  --recent-files 0..50
+ //!  --combine-view grid|list  --combine-zoom 60..200`
+ //! `--combine files…` adds the files to the Combine files tab (File Explorer's "Combine files in
+-//! PdfCraft", #585; its files arrive one process per file, so their order is not guaranteed there,
+-//! unlike `--combine a b c`, which lists them as given), of the PdfCraft already running when there is one (Windows and Linux; macOS has
++//! MyPdf", #585; its files arrive one process per file, so their order is not guaranteed there,
++//! unlike `--combine a b c`, which lists them as given), of the MyPdf already running when there is one (Windows and Linux; macOS has
+ //! no single-instance socket, so there a second `--combine` opens a window of its own).
+ //!
+ //! `--new-window` opens a window of its own. Without it, on Windows, a launch that only names files
+-//! hands them to the PdfCraft already running, where they open as tabs (`single_instance`).
++//! hands them to the MyPdf already running, where they open as tabs (`single_instance`).
+ //!
+ //! `--control <PORT>` enables the UI control channel (off by default): the app listens on
+ //! 127.0.0.1:<PORT> (`0` picks a free one) and asks for the token `--control-token <TOKEN>` or
+@@ -30,10 +30,7 @@
+ // PLAN: apps/pdfcraft/Cargo.toml needs `craft = { workspace = true, features = ["automation", "window", "platform", "settings", "host", "ui"] }`; the manifest is not in this set's Files table.
+ // PLAN: forms-02's `reorder_keys` wiring names no signature this set can call; its owner wires it here.
+ 
+-// Release builds on Windows are GUI-subsystem programs, so launching the app doesn't open a console
+-// window next to it (#57). `--version` and diagnostics then go nowhere when started from a terminal
+-// (std ignores the missing console handles, so nothing fails); debug builds keep the console.
+-#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
++#![cfg_attr(windows, windows_subsystem = "windows")]
+ #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+ 
+ use std::cell::Cell;
+@@ -69,15 +66,15 @@ mod window_raise;
+ mod windows_manifest;
+ 
+ /// Freedesktop app id: the `.desktop` file name and the hicolor icon name.
+-const APP_ID: &str = "ai.storyteller.pdfcraft";
++const APP_ID: &str = "local.mypdf.reader";
+ const NIGHTLY_APP_ID: &str = "ai.storyteller.pdfcraft.nightly";
+ 
+ /// The app icon (assets/app-icon/README.md). macOS gets the version on Apple's icon grid, with a
+ /// transparent margin; Windows and Linux get the full-bleed tile.
+ #[cfg(target_os = "macos")]
+-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfcraft-1024.png");
++const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/mypdf/MyPdf.png");
+ #[cfg(not(target_os = "macos"))]
+-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.pdfcraft.png");
++const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/mypdf/MyPdf.png");
+ 
+ #[cfg(target_os = "macos")]
+ const NIGHTLY_APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfcraft-nightly-1024.png");
+@@ -93,7 +90,7 @@ fn app_id() -> &'static str {
+ }
+ 
+ fn app_title() -> &'static str {
+-    if is_nightly() { "PdfCraft Nightly" } else { "PdfCraft" }
++    if is_nightly() { "MyPdf Nightly" } else { "MyPdf" }
+ }
+ 
+ fn app_icon_png() -> &'static [u8] {
+@@ -105,7 +102,7 @@ fn built_version() -> &'static str {
+ }
+ 
+ fn nightly_version_line() -> String {
+-    format!("PdfCraft {} (nightly-v1)", built_version())
++    format!("MyPdf {} (nightly-v1)", built_version())
+ }
+ 
+ fn initialize_nightly_process_identity() -> Result<(), String> {
+@@ -117,17 +114,17 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
+ }
+ 
+ fn report_launch_profile_error(error: &str) {
+-    let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("PdfCraft launch profile: {error}\n"));
++    let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("MyPdf launch profile: {error}\n"));
+     let desktop_session = cfg!(windows)
+         || cfg!(target_os = "macos")
+         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
+     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
+         if let Err(err) = initialize_nightly_process_identity() {
+-            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("PdfCraft launch profile: {err}\n"));
++            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("MyPdf launch profile: {err}\n"));
+             return;
+         }
+         let _ = rfd::MessageDialog::new()
+-            .set_title("PdfCraft Nightly")
++            .set_title("MyPdf Nightly")
+             .set_description(error)
+             .set_level(rfd::MessageLevel::Error)
+             .set_buttons(rfd::MessageButtons::Ok)
+@@ -167,15 +164,15 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
+ /// What `-h` / `--help` prints (#4076): a hint, not the full option list (that is this file's
+ /// doc comment and the README). Scripts want `pdfcraft-cli`, which never opens a window.
+ const USAGE: &str = "\
+-Usage: pdfcraft [options] [files…]
++Usage: MyPdf [options] [files…]
+ 
+-Opens the files in the PdfCraft desktop app.
++Opens the files in the MyPdf desktop app.
+ 
+ Options:
+   --two-paged                 open command-line PDFs in noncontinuous two-page view
+-  --new-window                open a window of its own instead of passing the files to a running PdfCraft
++  --new-window                open a window of its own instead of passing the files to a running MyPdf
+   --create-images [images…]   put the images in one PDF and ask for the page DPI
+-  --combine files…            add the files to the Combine files tab, of a running PdfCraft if there is one (not on macOS);
++  --combine files…            add the files to the Combine files tab, of a running MyPdf if there is one (not on macOS);
+                               every argument after it is a file
+   --control <PORT>            enable the UI control channel on 127.0.0.1:<PORT> (0: a free port, printed on stderr)
+   --control-token-file <FILE> the control channel's token, from FILE (or --control-token <TOKEN>)
+@@ -202,7 +199,7 @@ fn settings_dir() -> Option<std::path::PathBuf> {
+ }
+ 
+ /// Agents in the open window (`pdfcraft_ui_egui::agents`): while the person lets agents use
+-/// PdfCraft (its own *Let AI agents use this window* setting, or the ArtCraft Launcher's switch with the suite's
++/// MyPdf (its own *Let AI agents use this window* setting, or the ArtCraft Launcher's switch with the suite's
+ /// `AI-MCP` flag), the window serves agents on loopback and publishes the connection in its
+ /// settings folder `dir`, where `pdfcraft-cli mcp` finds it. A connection file a crashed run left
+ /// is removed first. With `--control` (`launched`: the port it listens on) that channel serves the
+@@ -233,7 +230,7 @@ fn agents_link(ctx: &egui::Context, dir: std::path::PathBuf, launched: Option<Op
+         });
+         Ok(guard)
+     });
+-    let version = format!("PdfCraft {}", env!("CARGO_PKG_VERSION"));
++    let version = format!("MyPdf {}", env!("CARGO_PKG_VERSION"));
+     let agents = Agents::new(dir.clone(), version, switch, read_prefs(&dir), save, guard_for);
+     match launched {
+         Some(port) => agents.launched_with_control(port),
+@@ -246,37 +243,6 @@ fn portable() -> bool {
+     pdfcraft_ui_egui::settings::resolution().rule == craft::settings::Rule::Portable
+ }
+ 
+-/// Move the settings and crash-recovery folders of the app's former name, PrintCraft, to the new
+-/// name once, so an upgrade keeps recent files, preferences and unsaved work. Best effort: a
+-/// folder is left alone when the new one already exists or the move fails. A portable copy leaves
+-/// the per-user folders alone.
+-fn migrate_legacy_folders() {
+-    if is_nightly() || portable() {
+-        return;
+-    }
+-    let mut moves = vec![(eframe::storage_dir("PrintCraft"), eframe::storage_dir("PdfCraft"))];
+-    // Recovery lives in the settings folder except on Windows, where it is under %LOCALAPPDATA%.
+-    if cfg!(windows) {
+-        let local = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
+-        moves.push((local.as_ref().map(|d| d.join("PrintCraft")), local.map(|d| d.join("PdfCraft"))));
+-    }
+-    for (old, new) in moves {
+-        let (Some(old), Some(new)) = (old, new) else { continue };
+-        if !old.is_dir() || new.exists() {
+-            continue;
+-        }
+-        if let Some(parent) = new.parent()
+-            && let Err(error) = std::fs::create_dir_all(parent)
+-        {
+-            log::warn!("could not create {}: {error}", parent.display());
+-        }
+-        match std::fs::rename(&old, &new) {
+-            Ok(()) => log::info!("moved {} to {}", old.display(), new.display()),
+-            Err(e) => log::warn!("moving {} to {}: {e}", old.display(), new.display()),
+-        }
+-    }
+-}
+-
+ /// An argument as text. `std::env::args` panics on one that isn't UTF-8, which a Latin-1 or
+ /// Shift-JIS file name on Linux is. The app opens paths as `str`, so such a name can't be opened:
+ /// it is logged and becomes `Err` with its name as far as it can be shown, keeping its place so a
+@@ -285,7 +251,7 @@ fn migrate_legacy_folders() {
+ fn text_arg(arg: std::ffi::OsString) -> Result<String, String> {
+     arg.into_string().map_err(|bad| {
+         let shown = bad.to_string_lossy().into_owned();
+-        log::warn!("skipping the argument `{shown}`: it is not UTF-8, so PdfCraft can't use it");
++        log::warn!("skipping the argument `{shown}`: it is not UTF-8, so MyPdf can't use it");
+         shown
+     })
+ }
+@@ -321,25 +287,18 @@ fn rejoin_split_paths(args: Vec<String>, exists: impl Fn(&str) -> bool) -> Vec<S
+ 
+ fn main() -> eframe::Result {
+     // Before anything uses aws-lc: an `OPENSSL_ia32cap` naming a CPU feature this processor lacks
+-    // would stop it, so PdfCraft runs again without it (#2916, `crypto_env`).
++    // would stop it, so MyPdf runs again without it (#2916, `crypto_env`).
+     if let Some(code) = pdfcraft_platform::crypto_env::run_without_cpu_override() {
+         std::process::exit(code);
+     }
+     // aws-lc detects the CPU's features here, where it used to before `main` (`init_crypto`).
+     pdfcraft_engine::sign::init_crypto();
+     let Some(raw_args) = prepare_launch() else { return Ok(()) };
+-    // Windows: the update helper is a copy of this program started with `--finish-update`.
+-    #[cfg(windows)]
+-    if !is_nightly()
+-        && let Some(result) = craft_update::self_update::finish(&pdfcraft_ui_egui::UPDATE_APP, &raw_args)
+-    {
+-        std::process::exit(i32::from(result.is_err()));
+-    }
+     // First, so the panic hook and every start-up warning are recorded.
+     let logger = craft::platform::logs::install(craft::platform::logs::LogNames::new("pdfcraft"));
+     if let Some(value) = pdfcraft_platform::crypto_env::dropped() {
+         let name = pdfcraft_platform::crypto_env::IA32CAP;
+-        log::warn!("{name} was set to {value}; PdfCraft started again without it (aws-lc stops on a CPU feature the processor lacks)");
++        log::warn!("{name} was set to {value}; MyPdf started again without it (aws-lc stops on a CPU feature the processor lacks)");
+     }
+     // Last-resort guard (app-agents.md rule 13): commands, edits, opens and saves catch panics and report
+     // them; this hook logs every panic, caught or not, with a backtrace when RUST_BACKTRACE is set.
+@@ -360,17 +319,17 @@ fn main() -> eframe::Result {
+     }));
+     let mut startup = startup::Arguments::parse_for_profile(raw_args.into_iter().map(text_arg), is_nightly());
+     if startup.version {
+-        return print_and_exit(&format!("pdfcraft {}", pdfcraft_engine::build_info::version()));
++        return print_and_exit(&format!("MyPdf {}", pdfcraft_engine::build_info::version()));
+     }
+     if startup.help {
+         return print_and_exit(USAGE);
+     }
+     // Like a control channel that can't be published (`open_control_channel`): `--control` was
+     // asked for, so starting without it would leave a script waiting for a file that never comes,
+-    // and the launch could even be handed to a running PdfCraft. After the version and help
++    // and the launch could even be handed to a running MyPdf. After the version and help
+     // answers, so those still work.
+     if let Some((flag, name)) = startup.control_unusable.take() {
+-        let message = format!("{flag} {name}: the value is not UTF-8, so PdfCraft can't use it");
++        let message = format!("{flag} {name}: the value is not UTF-8, so MyPdf can't use it");
+         log::error!("{message}");
+         return Err(eframe::Error::AppCreation(message.into()));
+     }
+@@ -388,16 +347,13 @@ fn main() -> eframe::Result {
+             Err(message) => usage_error(&message),
+         }
+     };
+-    migrate_legacy_folders();
+-    // The log file stays in the data folder; opened after the arguments (so `--version` leaves
+-    // no file behind) and after the PrintCraft migration (which a fresh folder would block).
+-    // Records logged until now are written to it first.
++    // Keep logs with this reader profile.
+     let data_dir = if let Some(root) = launch_profile::current().root() {
+         Some(root.to_path_buf())
+     } else if portable() {
+         settings_dir()
+     } else {
+-        eframe::storage_dir("PdfCraft")
++        eframe::storage_dir("MyPdf")
+     };
+     if let (Some(logger), Some(dir)) = (logger, data_dir) {
+         match logger.attach_dir(&dir.join("logs")) {
+@@ -407,7 +363,7 @@ fn main() -> eframe::Result {
+         }
+     }
+     // Windows, Linux and the BSDs: a launch that only names files (an Outlook attachment, an
+-    // Explorer double-click, a file manager or `xdg-open`) hands them to the PdfCraft already
++    // Explorer double-click, a file manager or `xdg-open`) hands them to the MyPdf already
+     // running and exits (#282, #317, #1726). Any option means the caller wants this launch's own
+     // window.
+     // Absolute for this instance too: links relative to a document resolve against its folder,
+@@ -424,7 +380,7 @@ fn main() -> eframe::Result {
+         match nightly_session::Session::begin_with_health(launch_profile::current().root(), built_version(), option_env!("PDFCRAFT_BUILD_SHA")) {
+             Ok((watch, unavailable)) => {
+                 if unavailable {
+-                    log::warn!("another PdfCraft Nightly holds this profile's session lease; this window keeps no health record");
++                    log::warn!("another MyPdf Nightly holds this profile's session lease; this window keeps no health record");
+                 }
+                 let unclean = watch.as_ref().is_some_and(nightly_session::Session::previous_unclean);
+                 (std::sync::Arc::new(std::sync::Mutex::new(watch)), unclean)
+@@ -435,7 +391,7 @@ fn main() -> eframe::Result {
+             }
+         };
+     if previous_unclean {
+-        log::warn!("the previous PdfCraft Nightly ended without finishing its session record");
++        log::warn!("the previous MyPdf Nightly ended without finishing its session record");
+     }
+     // Who draws the window frame: the platform and Preferences ▸ Use system title bar decide,
+     // unless `PDFCRAFT_TITLEBAR` overrides them. The store is read here and opened again by the
+@@ -452,7 +408,10 @@ fn main() -> eframe::Result {
+     };
+     let lang = startup_lang(saved_lang.as_deref(), &options);
+     let choice = renderer_choice(std::env::var("PDFCRAFT_RENDERER").ok().as_deref());
+-    let first = if choice == RendererChoice::Gl { eframe::Renderer::Glow } else { eframe::Renderer::Wgpu };
++    // On this Windows build Glow uses the native caption and substantially less
++    // resident memory. Respect explicit backend choices and retry before startup only.
++    let prefer_gl = cfg!(windows) && choice == RendererChoice::Auto;
++    let first = if prefer_gl || choice == RendererChoice::Gl { eframe::Renderer::Glow } else { eframe::Renderer::Wgpu };
+     let windows_build = compatibility_frame::windows_build();
+     let frame_for = |renderer| compatibility_frame::frame_for(windows_build, renderer, title_bar, craft::window::policy::Backend::from_env());
+     let (frame, requires_native_frame) = frame_for(first);
+@@ -476,7 +435,7 @@ fn main() -> eframe::Result {
+     let apple_events = apple_events::AppleEvents::install();
+     // Set once the app is created, which is after the renderer has started.
+     let started = Rc::new(Cell::new(false));
+-    startup_stage(startup_time, if choice == RendererChoice::Gl { "initializing OpenGL" } else { "initializing wgpu" });
++    startup_stage(startup_time, if first == eframe::Renderer::Glow { "initializing OpenGL" } else { "initializing wgpu" });
+     let result = eframe::run_native(
+         app_title(),
+         native_options(launch.integrated(), first),
+@@ -489,17 +448,16 @@ fn main() -> eframe::Result {
+         ),
+     );
+     let final_result = match result {
+-        // Only a renderer that couldn't start: without a window or display at all, OpenGL can't
+-        // help either, and winit's own error says more.
+-        Err(e @ eframe::Error::Wgpu(_)) if retry_with_gl(choice, started.get()) => {
+-            // Old or unusual GPUs and drivers (#461, #435, #392) can't give wgpu a device; OpenGL
+-            // usually still works there, so that's better than quitting.
+-            log::error!("the GPU renderer (wgpu) didn't start: {e}. Starting with OpenGL instead; set PDFCRAFT_RENDERER=gl to skip wgpu.");
+-            (launch.frame, launch.requires_native_frame) = frame_for(eframe::Renderer::Glow);
+-            startup_stage(startup_time, "retrying with OpenGL");
++        Err(e) if (prefer_gl && !started.get())
++            || (!prefer_gl && matches!(&e, eframe::Error::Wgpu(_)) && retry_with_gl(choice, started.get())) =>
++        {
++            let fallback = if prefer_gl { eframe::Renderer::Wgpu } else { eframe::Renderer::Glow };
++            log::warn!("Graphics startup failed ({e}). Retrying with {fallback:?}.");
++            (launch.frame, launch.requires_native_frame) = frame_for(fallback);
++            startup_stage(startup_time, "retrying graphics initialization");
+             eframe::run_native(
+                 app_title(),
+-                native_options(launch.integrated(), eframe::Renderer::Glow),
++                native_options(launch.integrated(), fallback),
+                 app_creator(
+                     launch,
+                     Rc::clone(&started),
+@@ -531,7 +489,7 @@ fn startup_stage(start: std::time::Instant, stage: &str) {
+ /// Which renderer to start with, from `PDFCRAFT_RENDERER`.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ enum RendererChoice {
+-    /// wgpu, then OpenGL if wgpu can't start (unset, or anything unrecognised).
++    /// Automatic backend with a startup fallback. Windows prefers OpenGL.
+     Auto,
+     /// wgpu only (`wgpu`): a failure is reported, not worked around.
+     Wgpu,
+@@ -628,7 +586,7 @@ fn native_options(integrated: bool, renderer: eframe::Renderer) -> eframe::Nativ
+     let persistence_path = settings_dir().map(|d| d.join("app.ron"));
+     // Set explicitly, so the renderer never depends on which one eframe defaults to.
+     let mut native = eframe::NativeOptions { viewport, persistence_path, renderer, ..Default::default() };
+-    // PdfCraft installs its own last-resort system face (`PDFCRAFT_SYSTEM_FONTS`); eframe's
++    // MyPdf installs its own last-resort system face (`PDFCRAFT_SYSTEM_FONTS`); eframe's
+     // provider would read every installed face, including proprietary ones, into every UI pass.
+     native.system_font_fallback = false;
+     if renderer == eframe::Renderer::Wgpu {
+@@ -798,7 +756,13 @@ fn app_creator<'a>(
+         app.reopen_last_session = reopen::system_default();
+         startup_stage(startup_time, "applying preferences");
+         let settings = pdfcraft_ui_egui::settings::open();
+-        app.apply_settings(settings.get());
++        // Reader defaults apply on first launch. User preferences take precedence.
++        app.default_mode = pdfcraft_ui_egui::Mode::Read;
++        app.always_default_view = true;
++        app.show_form_field_reminder = false;
++        let mut defaults = settings.get().clone();
++        defaults.behavior.highlight_fields.get_or_insert(false);
++        app.apply_settings(&defaults);
+         app.attach_settings(settings);
+         #[cfg(target_os = "windows")]
+         if let Some(window) = cc.winit_window() {
+@@ -819,7 +783,7 @@ fn app_creator<'a>(
+             // winit's focus sends to the whole system (#10340).
+             app.raise_window = window_raise::raiser(window);
+         }
+-        app.set_startup_update_check(!is_nightly());
++        app.set_startup_update_check(false);
+         app.printer_source = Some(pdfcraft_ui_egui::system_printers());
+         app.two_sided_source = Some(pdfcraft_ui_egui::system_two_sided());
+         app.os_key_store_ids = cfg!(any(target_os = "macos", target_os = "windows"));
+@@ -896,7 +860,7 @@ fn app_creator<'a>(
+ /// `unsafe` calls.
+ fn notify_software_renderer(app: &mut PdfCraftApp, device_type: eframe::wgpu::DeviceType) {
+     if device_type == eframe::wgpu::DeviceType::Cpu {
+-        app.notify_tr("PdfCraft is drawing without a graphics processor, so it may be slow. Updating the graphics driver may help.");
++        app.notify_tr("MyPdf is drawing without a graphics processor, so it may be slow. Updating the graphics driver may help.");
+     }
+ }
+ 
+@@ -948,7 +912,7 @@ fn notify_failed_update(app: &mut PdfCraftApp, paths: &craft_update::Paths) {
+ ///   on the discrete one.
+ /// - On Windows, use Direct3D 12, falling back to OpenGL, and never load Vulkan drivers unless
+ ///   `WGPU_BACKEND` asks for them. Creating a Vulkan instance loads every installed Vulkan driver
+-///   into the process, and a faulty one (an Intel driver in issue #37) crashed PdfCraft before
++///   into the process, and a faulty one (an Intel driver in issue #37) crashed MyPdf before
+ ///   its window appeared. D3D12 is the native, best-supported backend there.
+ /// - On Windows, Direct3D 12 presents through a DirectComposition visual rather than a swap chain
+ ///   on the window itself, unless `WGPU_DX12_PRESENTATION_SYSTEM` says otherwise. While the window
+@@ -1233,10 +1197,10 @@ mod nightly_bootstrap_tests {
+     fn stable_defaults_and_nightly_version_line() {
+         assert!(!is_nightly());
+         assert_eq!(app_id(), APP_ID);
+-        assert_eq!(app_title(), "PdfCraft");
++        assert_eq!(app_title(), "MyPdf");
+         assert_eq!(app_icon_png(), APP_ICON_PNG);
+         assert!(!built_version().is_empty());
+-        assert_eq!(nightly_version_line(), format!("PdfCraft {} (nightly-v1)", built_version()));
++        assert_eq!(nightly_version_line(), format!("MyPdf {} (nightly-v1)", built_version()));
+         assert!(initialize_nightly_process_identity().is_ok());
+     }
+ 
+diff --git a/apps/pdfcraft/src/single_instance.rs b/apps/pdfcraft/src/single_instance.rs
+index 55df76d..4103843 100644
+--- a/apps/pdfcraft/src/single_instance.rs
++++ b/apps/pdfcraft/src/single_instance.rs
+@@ -1,10 +1,10 @@
+-//! One PdfCraft per Windows sign-in or Linux/BSD display: a launch that only names files hands them
+-//! to the PdfCraft that is already running, where they open as tabs, and exits (#282, #317, #1726).
++//! One MyPdf per Windows sign-in or Linux/BSD display: a launch that only names files hands them
++//! to the MyPdf that is already running, where they open as tabs, and exits (#282, #317, #1726).
+ //!
+ //! Outlook attachments, Explorer double-clicks and Open With all start `pdfcraft.exe "<file>"`, and
+ //! a file manager or `xdg-open` starts `pdfcraft <file>` the same way, so until now every file got
+-//! its own process and window. The first PdfCraft listens on a Unix domain socket. On Windows (10
+-//! 1803 and later) it is in `%LOCALAPPDATA%\PdfCraft` (a portable copy's too, as
++//! its own process and window. The first MyPdf listens on a Unix domain socket. On Windows (10
++//! 1803 and later) it is in `%LOCALAPPDATA%\MyPdf` (a portable copy's too, as
+ //! `portable-instance-…` and never in its own folder, #889) and is named after the Windows
+ //! session (`instance-s1.sock` for session 1), so two sign-ins of the same
+ //! user never open files in each other's windows. On Linux and the BSDs it is in
+@@ -15,7 +15,7 @@
+ //! the app's own and is shared by every run of it, so the handoff works there too. The exchange is
+ //! one line each way, a JSON request naming absolute paths and `ok`, and the running app opens the
+ //! paths exactly as File ▸ Open would. A `--combine` launch (File Explorer's "Combine files in
+-//! PdfCraft", #585, one launch per selected file) hands them over the same way with
++//! MyPdf", #585, one launch per selected file) hands them over the same way with
+ //! `"combine": true`, and the running app adds them to its Combine files tab instead. The list
+ //! follows the order the launches reach the first instance. Only a single `--combine a b c` fixes
+ //! that order (the order given); with File Explorer's `MultiSelectModel=Document` each selected file
+@@ -55,15 +55,15 @@ const TIMEOUT: Duration = Duration::from_secs(5);
+ /// What this launch should do.
+ #[cfg_attr(not(any(windows, all(unix, not(target_os = "macos")))), allow(dead_code))]
+ pub enum Claim {
+-    /// The running PdfCraft took the files: exit without a window.
++    /// The running MyPdf took the files: exit without a window.
+     HandedOff,
+-    /// This is the first PdfCraft: open a window and accept later launches' files.
++    /// This is the first MyPdf: open a window and accept later launches' files.
+     Primary(Server),
+     /// Open a window of its own and accept nothing (the behaviour before #282).
+     Alone,
+ }
+ 
+-/// The first PdfCraft's end of the socket. A background thread accepts launches until the
++/// The first MyPdf's end of the socket. A background thread accepts launches until the
+ /// process exits and queues their files on an intake; the UI takes the intake through
+ /// [`Server::connect`]. The intake exists before the window does, so files that a launch hands
+ /// over at once are kept until the UI takes them.
+@@ -201,7 +201,7 @@ pub fn claim(files: &[String], may_hand_off: bool, combine: bool, profile_root:
+     }
+ }
+ 
+-/// The socket in `%LOCALAPPDATA%\PdfCraft` (beside the crash-recovery folder), or inside the
++/// The socket in `%LOCALAPPDATA%\MyPdf` (beside the crash-recovery folder), or inside the
+ /// nightly profile's `single-instance` folder when running isolated; none when `%LOCALAPPDATA%` is unset.
+ #[cfg(windows)]
+ fn socket_path(profile_root: Option<&std::path::Path>) -> Option<std::path::PathBuf> {
+@@ -214,7 +214,7 @@ fn socket_path(profile_root: Option<&std::path::Path>) -> Option<std::path::Path
+     // own name so it never hands files to an installed copy (which keeps its settings elsewhere).
+     // Never the portable folder itself: it may sit where other accounts can write (`C:\Tools`).
+     let name = if pdfcraft_ui_egui::settings::portable_dir().is_some() { format!("portable-{name}") } else { name };
+-    std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(|d| std::path::PathBuf::from(d).join("PdfCraft").join(name))
++    std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(|d| std::path::PathBuf::from(d).join("MyPdf").join(name))
+ }
+ 
+ /// The socket in `$XDG_RUNTIME_DIR/pdfcraft`, or inside the nightly profile's `single-instance`
+@@ -312,12 +312,12 @@ fn claim_at(path: &std::path::Path, files: &[String], may_hand_off: bool, combin
+                 return match hand_off(&stream, files, combine) {
+                     Ok(()) => Claim::HandedOff,
+                     Err(e) => {
+-                        log::warn!("couldn't hand the files to the running PdfCraft ({e}); opening a new window");
++                        log::warn!("couldn't hand the files to the running MyPdf ({e}); opening a new window");
+                         Claim::Alone
+                     }
+                 };
+             }
+-            // Nobody is listening: no socket yet, or one left by a PdfCraft that didn't exit
++            // Nobody is listening: no socket yet, or one left by a MyPdf that didn't exit
+             // cleanly (connecting to it is refused). Clear it and become the first. Removed
+             // without asking `path.exists()` first: on Windows that follows the socket's reparse
+             // point, which can fail, and a leftover socket would then block every later start.
+@@ -367,13 +367,13 @@ fn hand_off(stream: &UnixStream, files: &[String], combine: bool) -> std::io::Re
+     // the next input or foreground change, as when this launch would raise a window of its own.
+     #[cfg(windows)]
+     if let Err(e) = winsafe::AllowSetForegroundWindow(None) {
+-        log::debug!("couldn't pass on the foreground to the running PdfCraft ({e})");
++        log::debug!("couldn't pass on the foreground to the running MyPdf ({e})");
+     }
+     let mut writer = stream;
+     writer.write_all(request(files, combine).as_bytes())?;
+     let mut reply = String::new();
+     std::io::BufReader::new(stream.take(16)).read_line(&mut reply)?;
+-    if reply == "ok\n" { Ok(()) } else { Err(std::io::Error::other("the running PdfCraft didn't confirm")) }
++    if reply == "ok\n" { Ok(()) } else { Err(std::io::Error::other("the running MyPdf didn't confirm")) }
+ }
+ 
+ /// Accept launches on a background thread for as long as the process runs.
+diff --git a/apps/pdfcraft/src/start_failure.rs b/apps/pdfcraft/src/start_failure.rs
+index 1ac0cf7..b79d97b 100644
+--- a/apps/pdfcraft/src/start_failure.rs
++++ b/apps/pdfcraft/src/start_failure.rs
+@@ -2,10 +2,10 @@
+ //!
+ //! Without a usable GPU, graphics driver or desktop (a broken or very old driver, a remote or
+ //! virtual machine, a program started by a service or a test harness), the window's surface
+-//! can't be configured and eframe returns an error. PdfCraft used to log it and exit with no
++//! can't be configured and eframe returns an error. MyPdf used to log it and exit with no
+ //! window, which looks like "the app doesn't open".
+ //! winget-pkgs validation starts installed programs without a desktop, so it rejected every
+-//! PdfCraft version since 0.10 with `Validation-Executable-Error`.
++//! MyPdf version since 0.10 with `Validation-Executable-Error`.
+ //!
+ //! Now the reason also goes to an error dialog, as FilmCraft does since 0.14.0. The dialog keeps
+ //! the process alive until it is dismissed; the exit code afterwards is still the error's.
+@@ -18,10 +18,10 @@
+ /// cause, not the certain one.
+ pub(crate) fn message(error: &eframe::Error) -> String {
+     match error {
+-        eframe::Error::AppCreation(_) => format!("PdfCraft could not start: {error}"),
+-        eframe::Error::Winit(_) | eframe::Error::WinitEventLoop(_) => format!("PdfCraft's window could not start or stopped with an error: {error}"),
++        eframe::Error::AppCreation(_) => format!("MyPdf could not start: {error}"),
++        eframe::Error::Winit(_) | eframe::Error::WinitEventLoop(_) => format!("MyPdf's window could not start or stopped with an error: {error}"),
+         _ => format!(
+-            "PdfCraft's window could not start or stopped with an error: {error}\n\nIf this keeps happening, updating the graphics driver often fixes it."
++            "MyPdf's window could not start or stopped with an error: {error}\n\nIf this keeps happening, updating the graphics driver often fixes it."
+         ),
+     }
+ }
+@@ -30,7 +30,7 @@ pub(crate) fn message(error: &eframe::Error) -> String {
+ pub(crate) fn report(error: &eframe::Error) {
+     let message = message(error);
+     log::error!("{message}");
+-    let _ = rfd::MessageDialog::new().set_title("PdfCraft").set_description(&message).set_level(rfd::MessageLevel::Error).show();
++    let _ = rfd::MessageDialog::new().set_title("MyPdf").set_description(&message).set_level(rfd::MessageLevel::Error).show();
+ }
+ 
+ #[cfg(test)]
+@@ -40,7 +40,7 @@ mod tests {
+     #[test]
+     fn a_window_or_graphics_error_names_the_driver_as_the_likely_fix() {
+         let text = message(&eframe::Error::Wgpu(eframe::egui_wgpu::WgpuError::NoSurfaceFormatsAvailable));
+-        assert!(text.starts_with("PdfCraft's window could not start or stopped"), "{text}");
++        assert!(text.starts_with("MyPdf's window could not start or stopped"), "{text}");
+         assert!(text.contains("no valid format for the surface"), "{text}");
+         assert!(text.contains("graphics driver"), "{text}");
+     }
+@@ -51,14 +51,14 @@ mod tests {
+     #[test]
+     fn a_windowing_error_does_not_blame_the_graphics_driver() {
+         let text = message(&eframe::Error::WinitEventLoop(winit::error::EventLoopError::RecreationAttempt));
+-        assert!(text.starts_with("PdfCraft's window could not start or stopped"), "{text}");
++        assert!(text.starts_with("MyPdf's window could not start or stopped"), "{text}");
+         assert!(!text.contains("graphics"), "{text}");
+     }
+ 
+     #[test]
+     fn an_app_start_up_error_does_not_blame_the_graphics() {
+         let text = message(&eframe::Error::AppCreation("can't write the control file".into()));
+-        assert!(text.starts_with("PdfCraft could not start"), "{text}");
++        assert!(text.starts_with("MyPdf could not start"), "{text}");
+         assert!(text.contains("can't write the control file"), "{text}");
+         assert!(!text.contains("graphics"), "{text}");
+     }
+diff --git a/apps/pdfcraft/src/startup.rs b/apps/pdfcraft/src/startup.rs
+index 1cb358d..a6f6217 100644
+--- a/apps/pdfcraft/src/startup.rs
++++ b/apps/pdfcraft/src/startup.rs
+@@ -45,7 +45,7 @@ impl Argument for Result<String, String> {
+ }
+ 
+ impl Arguments {
+-    /// Whether the files may go to a running PdfCraft. A launch with a control port keeps its own
++    /// Whether the files may go to a running MyPdf. A launch with a control port keeps its own
+     /// window: the channel it was asked to open belongs to this process.
+     pub fn may_hand_off(&self) -> bool {
+         !self.new_window && !self.files.is_empty() && self.options.is_empty() && self.control_port.is_none() && !self.create_images && !self.two_paged
+@@ -94,8 +94,8 @@ impl Arguments {
+                 "--control-token" => parsed.control_token = parsed.control_value("--control-token", args.next()),
+                 "--control-token-file" => parsed.control_token_file = parsed.control_value("--control-token-file", args.next()),
+                 "--create-images" => parsed.create_images = true,
+-                // File Explorer's "Combine files in PdfCraft" (#585): the files go to the Combine
+-                // files tab, of the running PdfCraft when there is one. Every launcher puts the
++                // File Explorer's "Combine files in MyPdf" (#585): the files go to the Combine
++                // files tab, of the running MyPdf when there is one. Every launcher puts the
+                 // files after it, and some pass bare names (GNOME Files runs its scripts in the
+                 // folder), so everything after it is a file, even a name that starts with "--".
+                 "--combine" => {
+@@ -179,7 +179,7 @@ pub(super) fn open_requested(app: &mut PdfCraftApp, ctx: &egui::Context, args: A
+         }
+     }
+     if !create_images && !skipped.is_empty() {
+-        app.notify_fmt("Left out because the name is not UTF-8, so PdfCraft can't use it: {names}", &[("names", &skipped.join(", "))]);
++        app.notify_fmt("Left out because the name is not UTF-8, so MyPdf can't use it: {names}", &[("names", &skipped.join(", "))]);
+     }
+ }
+ 
+@@ -218,7 +218,7 @@ pub(crate) fn test_app() -> PdfCraftApp {
+     use craft::platform::clipboard::{Clipboard, SystemClipboard};
+     use craft::platform::open::FileIntake;
+     use craft::platform::watch::FileWatch;
+-    let host = Host::builder(AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }).jobs(std::sync::Arc::new(InlineJobs)).build();
++    let host = Host::builder(AppInfo { id: "pdfcraft", name: "MyPdf", version: "0" }).jobs(std::sync::Arc::new(InlineJobs)).build();
+     let clipboard = Clipboard::new(SystemClipboard::new());
+     let services = pdfcraft_ui_egui::AppServices::new(
+         Wake::none(),
+diff --git a/crates/engine/src/build_info.rs b/crates/engine/src/build_info.rs
+index 02c0106..2c3acac 100644
+--- a/crates/engine/src/build_info.rs
++++ b/crates/engine/src/build_info.rs
+@@ -40,7 +40,7 @@ pub fn renderer_wgpu(name: &str, backend: &str, device_type: &str, software: boo
+ /// The text the About window's Copy button puts on the clipboard, for a bug report:
+ ///
+ /// ```text
+-/// PdfCraft 0.7.1 (titlebar, c8cf30aa, built 2026-12-02)
++/// MyPdf 0.7.1 (titlebar, c8cf30aa, built 2026-12-02)
+ /// OS: windows x86_64
+ /// Renderer: GPU, AMD Radeon (TM) Graphics (Dx12, IntegratedGpu)
+ /// ```
+@@ -69,7 +69,7 @@ pub fn about_text(
+     let renderer = clean(renderer).unwrap_or(RENDERER_UNKNOWN);
+     let machine = [clean(Some(os)), clean(Some(arch))].into_iter().flatten().collect::<Vec<_>>().join(" ");
+     let machine = if machine.is_empty() { OS_UNKNOWN } else { &machine };
+-    format!("PdfCraft {version}\nOS: {machine}\nRenderer: {renderer}")
++    format!("MyPdf {version}\nOS: {machine}\nRenderer: {renderer}")
+ }
+ 
+ /// [`about_text`] for this build's label and this machine, over the version, commit, date and renderer the
+@@ -121,7 +121,7 @@ mod tests {
+         let sha = "c8cf30aa1b2c3d4e5f60718293a4b5c6d7e8f901";
+         let renderer = renderer_wgpu("AMD Radeon", "Dx12", "IntegratedGpu", false);
+         let text = about_text("0.7.1", None, Some(sha), Some("2026-12-02"), "windows", "x86_64", Some(&renderer));
+-        assert!(in_order(&text, &["PdfCraft 0.7.1", "c8cf30aa", "2026-12-02", "OS: windows x86_64", "Renderer: ", &renderer]), "{text}");
++        assert!(in_order(&text, &["MyPdf 0.7.1", "c8cf30aa", "2026-12-02", "OS: windows x86_64", "Renderer: ", &renderer]), "{text}");
+         assert!(!text.contains("c8cf30aa1"), "only 8 characters of the commit: {text}");
+     }
+ 
+@@ -133,14 +133,14 @@ mod tests {
+         assert_eq!(first_line.matches(')').count(), 1, "one parenthesised group: {text}");
+         let open = first_line.find('(').unwrap_or(0);
+         let close = first_line.find(')').unwrap_or(0);
+-        assert!(first_line.starts_with("PdfCraft 0.7.1") && open > "PdfCraft 0.7.1".len() - 1 && close > open, "{text}");
++        assert!(first_line.starts_with("MyPdf 0.7.1") && open > "MyPdf 0.7.1".len() - 1 && close > open, "{text}");
+         assert!(in_order(&first_line[open..=close], &["titlebar", "c8cf30aa", "2026-12-02"]), "{text}");
+         assert!(in_order(&text, &["(", ")", "\nOS: linux x86_64"]), "{text}");
+         assert!(!first_line.contains("c8cf30aa1"), "8-character commit: {text}");
+         let label_only = about_text("0.7.1", Some("titlebar"), None, None, "linux", "x86_64", None);
+         let line = label_only.lines().next().unwrap_or_default();
+-        assert!(line.starts_with("PdfCraft 0.7.1"), "{label_only}");
+-        let group = line.strip_prefix("PdfCraft 0.7.1").unwrap_or_default().trim();
++        assert!(line.starts_with("MyPdf 0.7.1"), "{label_only}");
++        let group = line.strip_prefix("MyPdf 0.7.1").unwrap_or_default().trim();
+         assert!(group.starts_with('(') && group.ends_with(')') && group.matches('(').count() == 1, "{label_only}");
+         assert_eq!(group.trim_matches(|c| c == '(' || c == ')'), "titlebar", "the group holds only the label: {label_only}");
+     }
+@@ -159,10 +159,10 @@ mod tests {
+     #[test]
+     fn about_text_falls_back_when_the_build_or_renderer_is_unknown() {
+         let bare = about_text("0.7.1", None, None, None, "linux", "aarch64", None);
+-        assert!(in_order(&bare, &["PdfCraft 0.7.1\n", "OS: linux aarch64", "Renderer: unknown"]), "{bare}");
++        assert!(in_order(&bare, &["MyPdf 0.7.1\n", "OS: linux aarch64", "Renderer: unknown"]), "{bare}");
+         assert!(!bare.contains('('), "{bare}");
+-        assert!(about_text("1", None, Some(" "), Some("2026-12-02"), "linux", "x", Some(" ")).starts_with("PdfCraft 1 (built 2026-12-02)\n"));
+-        assert!(about_text("1", None, Some("abc"), None, "linux", "x", None).starts_with("PdfCraft 1 (abc)\n"));
++        assert!(about_text("1", None, Some(" "), Some("2026-12-02"), "linux", "x", Some(" ")).starts_with("MyPdf 1 (built 2026-12-02)\n"));
++        assert!(about_text("1", None, Some("abc"), None, "linux", "x", None).starts_with("MyPdf 1 (abc)\n"));
+         assert!(renderer_wgpu("llvmpipe", "Vulkan", "Cpu", true).starts_with("Software, llvmpipe"));
+     }
+ 
+diff --git a/crates/engine/src/commands.rs b/crates/engine/src/commands.rs
+index c55664b..4afd050 100644
+--- a/crates/engine/src/commands.rs
++++ b/crates/engine/src/commands.rs
+@@ -481,12 +481,7 @@ pub const COMMANDS: &[CommandSpec] = &[
+     c("prepress.hairlines", "Fix hairlines…", None, None, Modification, "minus"),
+     c("page.properties", "Page properties…", PAGES, None, Modification, "info"),
+     c("help.shortcuts", "Keyboard shortcuts", HELP, None, Nothing, "circle-help"),
+-    c("help.discord", "Join the ArtCraft Discord", HELP, None, Nothing, "messages-square"),
+-    c("help.app_page", "PdfCraft web page", HELP, None, Nothing, "globe"),
+-    c("help.github", "PdfCraft on GitHub", HELP, None, Nothing, "code-xml"),
+-    c("help.website", "ArtCraft website", HELP, None, Nothing, "open"),
+-    c("help.check_updates", "Check for updates…", HELP, None, Nothing, "cloud"),
+-    c("help.about", "About PdfCraft", HELP, None, Nothing, "info"),
++    c("help.about", "About MyPdf", HELP, None, Nothing, "info"),
+ ];
+ 
+ pub fn command(id: &str) -> Option<&'static CommandSpec> {
+diff --git a/crates/engine/src/links.rs b/crates/engine/src/links.rs
+index d7af230..01bfae4 100644
+--- a/crates/engine/src/links.rs
++++ b/crates/engine/src/links.rs
+@@ -22,13 +22,8 @@ pub struct Link {
+     pub icon: &'static str,
+ }
+ 
+-/// In the order they are shown. Discord comes first: it is where people get help fastest.
+-pub const LINKS: &[Link] = &[
+-    Link { command: "help.discord", label: "Join the ArtCraft Discord", url: DISCORD, icon: "messages-square" },
+-    Link { command: "help.app_page", label: "PdfCraft web page", url: APP_PAGE, icon: "globe" },
+-    Link { command: "help.github", label: "PdfCraft on GitHub", url: GITHUB, icon: "code-xml" },
+-    Link { command: "help.website", label: "ArtCraft website", url: WEBSITE, icon: "open" },
+-];
++/// MyPdf does not register external project links.
++pub const LINKS: &[Link] = &[];
+ 
+ pub fn for_command(id: &str) -> Option<&'static Link> {
+     LINKS.iter().find(|l| l.command == id)
+diff --git a/crates/render/src/pixels.rs b/crates/render/src/pixels.rs
+index ff686ce..1ed3dbc 100644
+--- a/crates/render/src/pixels.rs
++++ b/crates/render/src/pixels.rs
+@@ -10,6 +10,27 @@ use std::ops::Deref;
+ pub struct Pixels(Vec<u32>);
+ 
+ impl Pixels {
++    /// Soft charcoal for the night reader, including the placeholder before a page arrives.
++    pub const NIGHT_PAPER: [u8; 3] = [35, 37, 42];
++
++    /// Remap lightness in the display raster only. Preserve hue by reflecting the
++    /// midpoint of the RGB range, then compress the result to a softer contrast.
++    /// Working in place on the render worker also covers scanned pages and tiles.
++    pub fn night_view(mut self) -> Self {
++        let [pr, pg, pb] = Self::NIGHT_PAPER;
++        for word in &mut self.0 {
++            let [r, g, b, a] = word.to_ne_bytes();
++            let lo = r.min(g).min(b);
++            let hi = r.max(g).max(b);
++            let channel = |value: u8, paper: u8, ink: u8| {
++                let light = u32::from(a.saturating_sub(hi) + (value - lo));
++                ((u32::from(paper) * u32::from(a) + u32::from(ink - paper) * light + 127) / 255) as u8
++            };
++            *word = u32::from_ne_bytes([channel(r, pr, 230), channel(g, pg, 227), channel(b, pb, 221), a]);
++        }
++        self
++    }
++
+     /// Zeroed pixels for a `width` × `height` raster; `None` when the size overflows.
+     pub(crate) fn zeroed(width: usize, height: usize) -> Option<Self> {
+         #[cfg(test)]
+@@ -42,6 +63,18 @@ impl From<Vec<u32>> for Pixels {
+     }
+ }
+ 
++#[test]
++fn night_view_preserves_alpha_and_blue_hue_with_soft_endpoints() {
++    let input = [[255, 255, 255, 255], [0, 0, 0, 255], [20, 55, 90, 255], [0; 4], [50, 70, 80, 80]];
++    let pixels = Pixels(input.map(u32::from_ne_bytes).to_vec()).night_view();
++    assert_eq!(&pixels[0..4], &[35, 37, 42, 255]);
++    assert_eq!(&pixels[4..8], &[230, 227, 221, 255]);
++    assert!(pixels[8] < pixels[9] && pixels[9] < pixels[10]);
++    assert_eq!(&pixels[12..16], &[0; 4]);
++    assert_eq!(pixels[19], 80);
++    assert!(pixels[16..19].iter().all(|&channel| channel <= 80));
++}
++
+ impl Deref for Pixels {
+     type Target = [u8];
+ 
+diff --git a/crates/ui-egui/build.rs b/crates/ui-egui/build.rs
+index dbfa7b8..3f61ab0 100644
+--- a/crates/ui-egui/build.rs
++++ b/crates/ui-egui/build.rs
+@@ -156,10 +156,9 @@ fn generate(json: &Value, people: &toml::Table) -> String {
+             .or_else(|| if synced { c.get("github_name").and_then(Value::as_str) } else { None });
+         let _ = writeln!(
+             o,
+-            "        Contributor::new({login:?}){}{}.profile({:?}).counts({}, {}).lines({}, {}).binary({}, {}).active({}, {}),",
++            "        Contributor::new({login:?}){}{}.counts({}, {}).lines({}, {}).binary({}, {}).active({}, {}),",
+             name("display_name", display),
+             name("real_name", field("real_name")),
+-            format!("https://github.com/{login}"),
+             n(&c, "prs"),
+             n(&c, "commits"),
+             n(&c, "lines_added"),
+diff --git a/crates/ui-egui/src/agents.rs b/crates/ui-egui/src/agents.rs
+index a9cde21..31f9f7d 100644
+--- a/crates/ui-egui/src/agents.rs
++++ b/crates/ui-egui/src/agents.rs
+@@ -1,14 +1,14 @@
+-//! Agents in the open window: while the person lets agents use PdfCraft, the window serves its
+-//! control channel to agents on loopback. Without the suite's `AI-MCP` flag that is PdfCraft's own
++//! Agents in the open window: while the person lets agents use MyPdf, the window serves its
++//! control channel to agents on loopback. Without the suite's `AI-MCP` flag that is MyPdf's own
+ //! consent in Preferences › AI Integrations ([`AgentPrefs::connect_agents`]); with the flag, the
+ //! ArtCraft Launcher's *Settings › AI agents* switch.
+ //!
+ //! The switch, the control server, its token and the connection file `pdfcraft-cli mcp` finds the
+ //! window by are the framework's (`craft::automation::agents::AgentSwitch` and `AgentLink`).
+-//! PdfCraft supplies its agent settings (`agents.json`, [`crate::agent_settings`]), answers the
++//! MyPdf supplies its agent settings (`agents.json`, [`crate::agent_settings`]), answers the
+ //! requests with its own control methods ([`crate::control`]) and holds every file they open or
+ //! save to the agent folders ([`crate::agent_scope`]): those set in Preferences › AI Integrations,
+-//! or `Documents/ArtCraft/Agents/PdfCraft` for an empty one. Without a folder of a kind, that kind
++//! or `Documents/ArtCraft/Agents/MyPdf` for an empty one. Without a folder of a kind, that kind
+ //! of access is refused.
+ 
+ use std::path::{Path, PathBuf};
+@@ -24,10 +24,10 @@ use crate::agent_scope::{self, Guard};
+ 
+ pub use crate::agent_settings::{AgentPrefs, CONNECT_AGENTS, SETTINGS_FILE, read_prefs, read_settings};
+ 
+-/// The id the ArtCraft Launcher's app list names PdfCraft by (its catalog id).
++/// The id the ArtCraft Launcher's app list names MyPdf by (its catalog id).
+ pub const LAUNCHER_APP_ID: &str = "pdfcraft";
+-/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/PdfCraft`).
+-pub const APP_NAME: &str = "PdfCraft";
++/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/MyPdf`).
++pub const APP_NAME: &str = "MyPdf";
+ /// The id of the Preferences page of the agent settings, and the key they sit under in its draft.
+ pub const PAGE: &str = "integrations";
+ /// The page's title in Preferences, as the other Craft apps name it.
+@@ -68,7 +68,7 @@ pub struct Agents {
+     launch: AgentLinkStatus,
+     switch: AgentSwitch,
+     settings: AgentSettings,
+-    /// PdfCraft's own consent, which decides without the `AI-MCP` flag ([`AgentPrefs::connect_agents`]).
++    /// MyPdf's own consent, which decides without the `AI-MCP` flag ([`AgentPrefs::connect_agents`]).
+     connect_agents: bool,
+     save: SaveFn,
+     guard_for: GuardFn,
+@@ -125,19 +125,19 @@ impl Agents {
+     }
+ 
+     /// Whether agents may use the open window now: with the suite's `AI-MCP` flag the launcher's
+-    /// switch, without it PdfCraft's own consent ([`AgentPrefs::connect_agents`]).
++    /// switch, without it MyPdf's own consent ([`AgentPrefs::connect_agents`]).
+     pub fn allowed(&self) -> bool {
+         self.switch.allows(self.connect_agents)
+     }
+ 
+-    /// The saved agent settings with PdfCraft's own consent.
++    /// The saved agent settings with MyPdf's own consent.
+     pub fn prefs(&self) -> AgentPrefs {
+         AgentPrefs { settings: self.settings.clone(), connect_agents: self.connect_agents }
+     }
+ }
+ 
+ impl PdfCraftApp {
+-    /// Lets agents into this window while the person lets them use PdfCraft ([`crate::agents`]):
++    /// Lets agents into this window while the person lets them use MyPdf ([`crate::agents`]):
+     /// their requests, the input they queue and the files the window opens
+     /// and saves for them stay inside the agent folders.
+     pub fn with_agents(&mut self, agents: Agents) {
+@@ -155,7 +155,7 @@ impl PdfCraftApp {
+             return Err(format!("agents can't change the agent settings: the person sets them in Preferences › {PAGE_TITLE}"));
+         }
+         if agents.link.is_none() {
+-            return Err("the agent settings can't be changed while PdfCraft runs with --control; change them in a run without it".into());
++            return Err("the agent settings can't be changed while MyPdf runs with --control; change them in a run without it".into());
+         }
+         if prefs.settings.control_port > u32::from(u16::MAX) {
+             return Err(format!("the control port must be 0 to {}, not {}", u16::MAX, prefs.settings.control_port));
+@@ -251,9 +251,7 @@ pub(crate) fn bound_request(app: &PdfCraftApp, params: &Value) -> Result<(String
+     };
+     let held = app.agent_folders.as_ref().is_some_and(|now| same(&read, &now.read) && same(&write, &now.write));
+     if !held {
+-        return Err(
+-            "the agent folders in PdfCraft's Preferences › AI Integrations changed; nothing was done: check agent_folders and try again".into()
+-        );
++        return Err("the agent folders in MyPdf's Preferences › AI Integrations changed; nothing was done: check agent_folders and try again".into());
+     }
+     Ok((method.to_owned(), params.get("params").cloned().unwrap_or_else(|| json!({}))))
+ }
+@@ -271,9 +269,9 @@ mod tests {
+ 
+     use super::*;
+ 
+-    /// An app whose agent settings live in `dir`, PdfCraft's own consent off, without the flag.
++    /// An app whose agent settings live in `dir`, MyPdf's own consent off, without the flag.
+     fn app(dir: &Path) -> PdfCraftApp {
+-        let host = Host::builder(AppInfo { id: "pdfcraft", name: "PdfCraft", version: "test" }).build();
++        let host = Host::builder(AppInfo { id: "pdfcraft", name: "MyPdf", version: "test" }).build();
+         let services = crate::AppServices::new(
+             Wake::none(),
+             craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::SystemClipboard::new()),
+@@ -286,7 +284,7 @@ mod tests {
+         let save_dir = dir.to_path_buf();
+         let save: SaveFn = Box::new(move |prefs| write_settings(&save_dir, prefs).map_err(|e| e.to_string()));
+         let guard_for: GuardFn = Box::new(|_| Ok(agent_scope::deny_all()));
+-        let mut agents = Agents::new(dir.to_path_buf(), "PdfCraft test".into(), AgentSwitch::fixed(false, false), read_prefs(dir), save, guard_for);
++        let mut agents = Agents::new(dir.to_path_buf(), "MyPdf test".into(), AgentSwitch::fixed(false, false), read_prefs(dir), save, guard_for);
+         agents.link = agents.link.take().map(|link| link.jobs(Arc::new(craft::host::InlineJobs)));
+         app.with_agents(agents);
+         app
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index a95411f..5fffeae 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -83,7 +83,9 @@ impl AppServices {
+             let updater = craft::update::updater::Updater::new(&UPDATE_APP, pdfcraft_engine::build_info::version().to_string());
+             match update_source {
+                 Some(source) => updater.with_source(source),
+-                None => updater,
++                None => updater.with_source(std::sync::Arc::new(|| {
++                    Err(craft::update::CheckError::Failed("MyPdf is a local build. Automatic updates are unavailable.".into()))
++                })),
+             }
+         };
+         Self {
+@@ -148,7 +150,7 @@ impl PdfCraftApp {
+         let mark = if dirty { " •" } else { "" };
+         let titled = |name: Option<String>| {
+             name.or_else(|| self.combine_showing().then(|| tl!("Combine files").to_owned()))
+-                .map_or_else(|| "PdfCraft".to_owned(), |name| format!("{name}{mark} — PdfCraft"))
++                .map_or_else(|| "MyPdf".to_owned(), |name| format!("{name}{mark} — MyPdf"))
+         };
+         let title = titled(front.and_then(|i| crate::canvas::tab_label(self, i)));
+         // The web page's title is what an embedding host reads to tell which file opened, so it
+@@ -380,6 +382,7 @@ impl PdfCraftApp {
+             palette_open: false,
+             all_tools_expanded: false,
+             all_tools_full: false,
++            library: Default::default(),
+             all_tools_query: String::new(),
+             all_tools_tab: (None, false),
+             recent: Vec::new(),
+@@ -392,7 +395,7 @@ impl PdfCraftApp {
+             last_session: Default::default(),
+             session_keeper: Default::default(),
+             reload_changed_files: true,
+-            update_check_at_start: true,
++            update_check_at_start: false,
+             last_update_prompt_day: None,
+             at_exit: None,
+             #[cfg(target_os = "windows")]
+@@ -578,7 +581,6 @@ impl PdfCraftApp {
+             pending_urls: Vec::new(),
+             startup_superseded: false,
+             startup_files: Vec::new(),
+-            community_card_closed: false,
+             embedded: false,
+             renderer: None,
+             build_commit: None,
+@@ -607,6 +609,14 @@ impl PdfCraftApp {
+         side_panels::right_of(&self.dock)
+     }
+ 
++    pub(crate) fn reader_home(&self) -> bool {
++        self.active.is_none() && !self.combine_showing() && !self.all_tools_full && (self.mode == Mode::Read || self.left == LeftPanel::AllTools)
++    }
++
++    pub(crate) fn reading_document(&self) -> bool {
++        self.mode == Mode::Read && self.active_ids().is_some() && !self.combine_showing()
++    }
++
+     /// Whether the dock has the Tools panel open; Read mode and the expanded All tools view hide it without closing it.
+     pub fn left_open(&self) -> bool {
+         self.dock.layout().contains(&side_panels::PanelId::Tools)
+@@ -623,7 +633,7 @@ impl PdfCraftApp {
+         static SIZES: std::sync::OnceLock<Arc<craft::theme::AppSizes>> = std::sync::OnceLock::new();
+         let sizes = SIZES.get_or_init(|| {
+             let mut sizes = craft::theme::AppSizes::default();
+-            // PdfCraft's shapes and sizes from before the framework port (v0.22.0's `theme.rs`), over the
++            // MyPdf's shapes and sizes from before the framework port (v0.22.0's `theme.rs`), over the
+             // framework's Comfortable set: buttons with 6-point corners rather than pills, windows with 10-point
+             // corners, 13-point button labels, 11-point small text and 8 points between neighbouring controls.
+             // They go in the Comfortable section only, so Compact keeps the framework's own tighter set.
+@@ -635,6 +645,9 @@ impl PdfCraftApp {
+                 ("typography.label.size", 13.0),
+                 ("typography.caption.size", 11.0),
+                 ("space.gap.item", 8.0),
++                // Leave room for the page shadow without reserving a full tool rail on both sides.
++                ("space.inset.page_side", 30.0),
++                ("space.inset.page_margin", 16.0),
+             ] {
+                 sizes.comfortable.insert(path.into(), craft::theme::SizeValue::Number(value));
+             }
+@@ -661,7 +674,7 @@ impl PdfCraftApp {
+         root.values.set(craft::ui::contract::MoveBandCursor::Arrow);
+         // Every parameter dialog lays out as a document dialog: inline captions, shaded groups, buttons across the foot.
+         root.values.set(craft::ui::patterns::form_dialogs::DialogLayout(craft::ui::patterns::form_dialogs::ParamLayout::Document));
+-        // PdfCraft's looks, opt-in over the framework's defaults: the filled dropdown triangle, shrinking document
++        // MyPdf's looks, opt-in over the framework's defaults: the filled dropdown triangle, shrinking document
+         // tabs with the modified dot, quiet (ghost) Cancel and Don't Save, the theme's page insets and the note
+         // pop-up's flat Reply button.
+         root.values
+@@ -772,7 +785,7 @@ impl PdfCraftApp {
+         if !self.is_tool_pinned(id) {
+             self.pinned_tools.push(id.to_string());
+             if let Some(g) = pdfcraft_engine::catalog::group(id) {
+-                self.notify_fmt("Pinned {tool} to Home", &[("tool", tl!(g.label))]);
++                self.notify_fmt("Pinned {tool}", &[("tool", tl!(g.label))]);
+             }
+             return true;
+         }
+@@ -784,7 +797,7 @@ impl PdfCraftApp {
+         if let Some(pos) = self.pinned_tools.iter().position(|t| t == id) {
+             self.pinned_tools.remove(pos);
+             if let Some(g) = pdfcraft_engine::catalog::group(id) {
+-                self.notify_fmt("Unpinned {tool} from Home", &[("tool", tl!(g.label))]);
++                self.notify_fmt("Unpinned {tool}", &[("tool", tl!(g.label))]);
+             }
+         }
+     }
+diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/commands.rs
+index 5caff6b..705b749 100644
+--- a/crates/ui-egui/src/app/commands.rs
++++ b/crates/ui-egui/src/app/commands.rs
+@@ -49,7 +49,10 @@ impl PdfCraftApp {
+     /// Enter a tool from the catalogue, Home, palette or control channel. Organize is a
+     /// workspace, so opening its panel also opens the page grid (without toggling it off).
+     pub(crate) fn select_tool(&mut self, ctx: &egui::Context, id: &'static str) {
+-        // The tool's panel shows, not the expanded All tools view over it.
++        if self.mode == Mode::Read {
++            self.enter_mode(ctx, Mode::AllTools);
++        }
++        // The selected tool owns its panel.
+         self.all_tools_full = false;
+         // Edit a PDF turns on Edit text & images at once, as the Edit tab does (`enter_mode`), so
+         // the page is editable without a second click. Leaving it for another tool from All tools
+@@ -164,7 +167,7 @@ impl PdfCraftApp {
+ 
+     /// Switches workspace because the user chose to (mode bar, Read mode command). Entering Read
+     /// mode closes the right panel, as Acrobat's Read mode hides its panes, and leaving it reopens
+-    /// that panel. The rail stays in Read mode, and its buttons open panels there too (#932).
++    /// that panel. In MyPdf the rail is hidden until the user requests a panel.
+     /// Read mode hides the quick toolbar, so entering it also puts the current tool down.
+     pub(crate) fn switch_mode(&mut self, ctx: &egui::Context, mode: Mode, select_tools: bool) {
+         let was_read = self.mode == Mode::Read;
+diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
+index b7d36f7..059435b 100644
+--- a/crates/ui-egui/src/app/files.rs
++++ b/crates/ui-egui/src/app/files.rs
+@@ -55,7 +55,7 @@ impl PdfCraftApp {
+         // (`/NonFullScreenPageMode`, Table 147), there when the prompt is declined or full
+         // screen is left.
+         let navigation = if v.full_screen { v.non_full_screen } else { v.navigation };
+-        if self.active == Some(index) && !self.right_panel_closed {
++        if self.active == Some(index) && !self.right_panel_closed && self.mode_override.unwrap_or(self.default_mode) != Mode::Read {
+             let panel = match navigation {
+                 N::PageOnly => None,
+                 N::Bookmarks => Some(RightPanel::Bookmarks),
+@@ -408,6 +408,9 @@ impl PdfCraftApp {
+         if activate {
+             self.leave_portfolio();
+         }
++        if activate && self.mode_override.unwrap_or(self.default_mode) == Mode::Read {
++            self.set_right(None);
++        }
+         let right_before = self.right();
+         // The reading-colours preference is app-wide: a newly opened document starts with it.
+         // Idempotent: the engine returns `false` when the document has the setting already.
+@@ -415,7 +418,7 @@ impl PdfCraftApp {
+         let doc = self.session.get(id).ok_or("the document could not be opened")?;
+         let pages = doc.info.pages.len();
+         // Acrobat opens straight to the Comments panel when a document has comments.
+-        // Read mode opens with the panes closed; the rail still opens them (#932). A right panel
++        // Read mode opens with the panes closed. A right panel
+         // the user closed stays closed (#1590).
+         let opening_mode = self.mode_override.unwrap_or(self.default_mode);
+         let initial = doc.initial_view();
+@@ -453,6 +456,11 @@ impl PdfCraftApp {
+         // Where the reader left off wins over the file's own initial view and the zoom its
+         // viewer preferences open at (#1767).
+         self.apply_last_view(self.views.len() - 1);
++        if opening_mode == Mode::Read
++            && let Some(view) = self.views.last_mut()
++        {
++            view.view.fit = canvas::Fit::Width;
++        }
+         // After all of them, so full screen shows one fitted page and leaving it comes back to them.
+         if self.full_screen()
+             && let Some(view) = self.views.last_mut()
+diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
+index 8d73371..122e9cf 100644
+--- a/crates/ui-egui/src/app/frame.rs
++++ b/crates/ui-egui/src/app/frame.rs
+@@ -37,6 +37,17 @@ impl PdfCraftApp {
+             for declined in &output.declined {
+                 self.run_declined(declined);
+             }
++            // Keep egui popups and the native Windows caption on the same preference
++            // as the Craft shell. System must continue tracking OS changes.
++            let theme = match self.theme_preference {
++                craft::theme::ModeChoice::Dark => egui::ThemePreference::Dark,
++                craft::theme::ModeChoice::Light => egui::ThemePreference::Light,
++                _ => egui::ThemePreference::System,
++            };
++            ctx.options_mut(|options| {
++                options.sync_window_theme = true;
++                options.theme_preference = theme;
++            });
+             self.sync_host_locale();
+             let commands = crate::commands::catalog::command_input(self, ctx);
+             FrameInput::new(self.root_env(ctx)).commands(commands).host(self.host.clone())
+diff --git a/crates/ui-egui/src/app/links.rs b/crates/ui-egui/src/app/links.rs
+index 81598a9..9431817 100644
+--- a/crates/ui-egui/src/app/links.rs
++++ b/crates/ui-egui/src/app/links.rs
+@@ -191,7 +191,7 @@ impl PdfCraftApp {
+     }
+ 
+     /// Open a web link in the system browser (a new `noopener` tab on the web). Only for
+-    /// PdfCraft's own links; an address that came from a document goes through
++    /// MyPdf's own links; an address that came from a document goes through
+     /// [`Self::request_document_url`]. This runs outside a pass, so the URL waits on
+     /// `pending_urls` and the frame opens it through the runtime.
+     pub fn open_url(&mut self, url: &str) {
+@@ -212,9 +212,9 @@ impl PdfCraftApp {
+             Err(e) => {
+                 use pdfcraft_engine::links::BlockedLink;
+                 let template = if matches!(e, BlockedLink::MailFile | BlockedLink::MailEncodedWord) {
+-                    "{who} in this document tried to open an address PdfCraft won't open: {e}."
++                    "{who} in this document tried to open an address MyPdf won't open: {e}."
+                 } else {
+-                    "{who} in this document tried to open an address PdfCraft won't open: {e}. Only web (http, https) and email (mailto) links open from documents."
++                    "{who} in this document tried to open an address MyPdf won't open: {e}. Only web (http, https) and email (mailto) links open from documents."
+                 };
+                 self.notify_fmt(template, &[("who", tl!(origin.noun())), ("e", &e.to_string())]);
+             }
+diff --git a/crates/ui-egui/src/app/prefs.rs b/crates/ui-egui/src/app/prefs.rs
+index 9d380ce..f288674 100644
+--- a/crates/ui-egui/src/app/prefs.rs
++++ b/crates/ui-egui/src/app/prefs.rs
+@@ -269,6 +269,7 @@ impl PdfCraftApp {
+             recent_limit: u32::try_from(self.recent_limit).ok(),
+             recent_view: name_of(&self.recent_view),
+             recent_sort: name_of(&self.recent_sort),
++            favorites: json_text(&self.library.favorites),
+         };
+         let hotbar = settings::Hotbar { tools: Some(self.hotbar.tools.clone()) };
+         // Kept only while the preference is on.
+@@ -321,6 +322,9 @@ impl PdfCraftApp {
+ 
+     /// The recent files, how Home lists them and how many are kept.
+     fn apply_recent(&mut self, s: &settings::Recent) {
++        if let Some(entries) = parsed(&s.favorites).as_ref().and_then(serde_json::Value::as_array) {
++            self.library.favorites = entries.iter().filter_map(|v| serde_json::from_value(v.clone()).ok()).collect();
++        }
+         if let Some(entries) = parsed(&s.recent).as_ref().and_then(serde_json::Value::as_array) {
+             let files: Vec<crate::RecentFile> = entries.iter().filter_map(|e| serde_json::from_value(e.clone()).ok()).collect();
+             // Entries whose files are gone leave once the window is up: asking here could block
+diff --git a/crates/ui-egui/src/app/settings.rs b/crates/ui-egui/src/app/settings.rs
+index adec0d9..087533c 100644
+--- a/crates/ui-egui/src/app/settings.rs
++++ b/crates/ui-egui/src/app/settings.rs
+@@ -221,6 +221,7 @@ pub struct Recent {
+     pub recent_limit: Option<u32>,
+     pub recent_view: Option<String>,
+     pub recent_sort: Option<String>,
++    pub favorites: Option<String>,
+ }
+ 
+ impl Recent {
+@@ -253,7 +254,7 @@ impl Session {
+     pub const KEY: &'static str = "session";
+ }
+ 
+-/// Everything PdfCraft keeps for the user.
++/// Everything MyPdf keeps for the user.
+ #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+ #[serde(default)]
+ pub struct PdfCraftSettings {
+@@ -270,11 +271,11 @@ pub struct PdfCraftSettings {
+ }
+ 
+ impl Settings for PdfCraftSettings {
+-    const APP_ID: &'static str = "pdfcraft";
+-    const FOLDER_NAME: &'static str = "PdfCraft";
++    const APP_ID: &'static str = "mypdf";
++    const FOLDER_NAME: &'static str = "MyPdf";
+     const SCHEMA_VERSION: u32 = 1;
+-    const PORTABLE_MARKERS: &'static [&'static str] = &["portable.txt", "PdfCraft.portable"];
+-    const PORTABLE_DIR: &'static str = "PdfCraftData";
++    const PORTABLE_MARKERS: &'static [&'static str] = &["portable.txt", "MyPdf.portable"];
++    const PORTABLE_DIR: &'static str = "MyPdfData";
+ }
+ 
+ /// The settings store the app reads its preferences from and writes them to.
+@@ -381,10 +382,9 @@ fn legacy_folders(resolved: &craft::settings::Resolved) -> Vec<PathBuf> {
+             .filter(|d| !d.is_empty())
+             .map(PathBuf::from)
+             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
+-        folders.extend(config.map(|c| c.join("pdfcraft")));
++        folders.extend(config.map(|c| c.join("mypdf")));
+     }
+-    folders.extend(eframe::storage_dir("PdfCraft"));
+-    folders.extend(eframe::storage_dir("PrintCraft"));
++    folders.extend(eframe::storage_dir("MyPdf"));
+     folders
+ }
+ 
+@@ -404,7 +404,7 @@ pub fn legacy_files() -> Vec<LegacyFile<PdfCraftSettings>> {
+ #[test]
+ fn legacy_search_respects_the_selected_profile() {
+     use craft::settings::{Resolved, Rule};
+-    let profile = PathBuf::from("PdfCraftData");
++    let profile = PathBuf::from("MyPdfData");
+     let resolve = |rule, dir| legacy_folders(&Resolved { dir, rule, warning: None });
+     for rule in [Rule::Portable, Rule::Override, Rule::EnvVar("PDFCRAFT_CONFIG_DIR".into())] {
+         assert_eq!(resolve(rule, Some(profile.clone())), vec![profile.clone()]);
+@@ -413,7 +413,7 @@ fn legacy_search_respects_the_selected_profile() {
+     assert_eq!(resolve(Rule::Platform, Some(profile.clone())).first(), Some(&profile));
+ }
+ 
+-/// The `app.ron` of each folder, a PdfCraft entry then a PrintCraft entry, in folder order.
++/// The `app.ron` of each folder, a MyPdf entry then a PrintCraft entry, in folder order.
+ pub fn legacy_files_in(folders: &[PathBuf]) -> Vec<LegacyFile<PdfCraftSettings>> {
+     folders
+         .iter()
+@@ -429,12 +429,12 @@ pub fn legacy_files_in(folders: &[PathBuf]) -> Vec<LegacyFile<PdfCraftSettings>>
+ 
+ type Parsed = Result<(PdfCraftSettings, Vec<SectionError>), String>;
+ 
+-/// An `app.ron` written by PdfCraft: the JSON string under `pdfcraft`.
++/// An `app.ron` written by MyPdf: the JSON string under `pdfcraft`.
+ fn parse_app_ron_pdfcraft(inputs: &[LegacyInput<'_>]) -> Parsed {
+     parse_app_ron(the_file(inputs)?, "pdfcraft")
+ }
+ 
+-/// An `app.ron` written by PrintCraft, PdfCraft's former name: the JSON string under `printcraft`.
++/// An `app.ron` written by PrintCraft, MyPdf's former name: the JSON string under `printcraft`.
+ fn parse_app_ron_printcraft(inputs: &[LegacyInput<'_>]) -> Parsed {
+     parse_app_ron(the_file(inputs)?, "printcraft")
+ }
+@@ -785,6 +785,7 @@ pub fn import_json(text: &str) -> (PdfCraftSettings, Vec<SectionError>) {
+             recent_limit: r.f64("recent_limit").filter(|n| *n >= 0.0 && n.is_finite() && n.fract() == 0.0).map(|n| n as u32),
+             recent_view: r.string("recent_view"),
+             recent_sort: r.string("recent_sort"),
++            favorites: r.text("favorites"),
+         }
+     };
+ 
+diff --git a/crates/ui-egui/src/brand.rs b/crates/ui-egui/src/brand.rs
+index ff05745..c6796a9 100644
+--- a/crates/ui-egui/src/brand.rs
++++ b/crates/ui-egui/src/brand.rs
+@@ -1,13 +1,11 @@
+-//! The ArtCraft mark and wordmarks, drawn from the SVGs in `docs/brand/` exactly as shipped (AGENTS.md §1.2: the
+-//! logos are used unmodified). The pictures come from the framework's SVG source, which bounds the decode and draws
+-//! nothing for bytes it cannot read.
++//! The MyPdf folded page mark.
+ 
+ use craft::ui::contract::Show as _;
+ use craft::ui::display::{Picture, PictureSize};
+ 
+-const MARK: &[u8] = include_bytes!("../../../docs/brand/artcraft-mark.svg");
++const MARK: &[u8] = include_bytes!("../../../assets/mypdf/MyPdf.svg");
+ 
+-/// The square ArtCraft mark at `size`.
++/// The square MyPdf mark at `size`.
+ pub(crate) fn mark(ui: &mut egui::Ui, size: PictureSize) {
+-    let _ = Picture::svg("ArtCraft".to_string(), MARK).extent(size).show(ui);
++    let _ = Picture::svg("MyPdf".to_string(), MARK).extent(size).show(ui);
+ }
+diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
+index 42a6d9b..87bbebc 100644
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -2082,6 +2082,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+         return None;
+     }
+     // The room under the notice bars, inside the rect the caller gave.
++    let reading = app.reading_document();
+     let rect = rect.intersect(ui.available_rect_before_wrap());
+     let (ruler_outer, rect) =
+         if app.show_rulers && !app.views[index].presenting() && !app.full_screen() { rulers::reserve(rect) } else { (None, rect) };
+@@ -2098,7 +2099,10 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+     let allowed = doc.allows_annotation();
+     let can_modify = doc.allows_modification();
+     let form = doc.form.clone();
+-    let paper = app.session.reading_colors(doc_id).and_then(|c| c.params).map_or(Color32::WHITE, |p| {
++    let source = DocPages::new(&app.session, doc_id).themed(ui);
++    let [r, g, b] = pdfcraft_render::Pixels::NIGHT_PAPER;
++    let base = if source.night() { Color32::from_rgb(r, g, b) } else { Color32::WHITE };
++    let paper = app.session.reading_colors(doc_id).and_then(|c| c.params).map_or(base, |p| {
+         let [r, g, b] = p.background;
+         Color32::from_rgb(r, g, b)
+     });
+@@ -2108,6 +2112,10 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+     let view = &mut app.views[index];
+     // PLAN: assumed `page_tools::seen_tool(&PageSession, QuickTool) -> QuickTool`, the placing rule `page_tool`
+     // applies (copied comments on the pointer make the page see Select), so the parts gate on the same tool.
++    if reading && !view.presenting() && !view.fills_screen() && (!view.viewport.is_positive() || (view.viewport.width() - rect.width()).abs() > 0.5) {
++        view.view.fit = Fit::Width;
++        view.view.offset.0 = 0.0;
++    }
+     let tool = page_tools::seen_tool(&view.session, chosen);
+     if preparing {
+         crate::prepare::after_refresh(&mut view.session, &form);
+@@ -2245,16 +2253,31 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
+         all_text,
+         table_preview: table_preview.as_ref(),
+     };
+-    let source = DocPages::new(&app.session, doc_id).rotated(state.rotation).revisions(revisions).reports(reports);
++    let source = source.rotated(state.rotation).revisions(revisions).reports(reports);
+     // A modal over the pages blocks the canvas's keys and presses in the framework, so the view needs no gate here.
+     // Scope each tab's PageView by its view key so per-canvas gestures (like middle-button autoscroll) stay tab-local.
+     let mut callbacks = PageCallbacks { session, momentary, cx: &cx, out: &mut body_out, parts: None, field_arrived: false };
+     let out = ui
+         .push_id(view_key, |ui| {
++            // Keep the normal page metrics and ink. The scroll track lives entirely
++            // in the outer gutter, outside the page and its shadow.
++            if reading && !fill_screen {
++                let env = Env::of(ui);
++                let gutter = env.tokens.size.icon.md + env.tokens.space.gap.tight;
++                let mut clip = rect;
++                clip.max.x -= gutter;
++                if state.fit == Fit::None {
++                    clip.max.y -= gutter;
++                }
++                ui.shrink_clip_rect(clip);
++            }
+             PageView::new(tl!("Pages"), &source, state, DataColor::new(paper))
+                 .navigation(navigation)
+                 .border(border)
+                 .pasteboard(surround)
++                // The widget still prefetches the adjacent rows. Release older page
++                // textures sooner during long reads and rapid viewport changes.
++                .picture_reach(if reading { 0.35 } else { 1.0 })
+                 .keep(&keep)
+                 .pixel_aligned_pages()
+                 .turn_per_line_event(cfg!(target_os = "windows"))
+diff --git a/crates/ui-egui/src/canvas/area.rs b/crates/ui-egui/src/canvas/area.rs
+index 2fca3f3..b76cdcf 100644
+--- a/crates/ui-egui/src/canvas/area.rs
++++ b/crates/ui-egui/src/canvas/area.rs
+@@ -199,7 +199,7 @@ pub(super) fn run_button(
+         }
+         B::Named(n) => match n.as_str() {
+             "Print" => app.commit_and_open_print(ctx),
+-            // What PdfCraft's XFA buttons use, and what a script's `execMenuItem("Save")`
++            // What MyPdf's XFA buttons use, and what a script's `execMenuItem("Save")`
+             // does too: the Save As dialog, so a click never overwrites the file unasked.
+             "SaveAs" => app.run_command(ctx, "file.save_as"),
+             "NextPage" => app.views[index].step_page(true),
+@@ -255,7 +255,7 @@ pub(super) fn run_button(
+         }
+         B::Alert(m) => app.notify(m),
+         B::Submit(url) => app.notify_fmt(
+-            "{name} submits the form to {url}; PdfCraft doesn't send form data. Save the document to keep your entries.",
++            "{name} submits the form to {url}; MyPdf doesn't send form data. Save the document to keep your entries.",
+             &[("name", name), ("url", &url)],
+         ),
+         B::ImportIcon => app.choose_field_image_target(app.views[index].id, name, Some(identity)),
+diff --git a/crates/ui-egui/src/canvas/bars.rs b/crates/ui-egui/src/canvas/bars.rs
+index 3c2126f..6473368 100644
+--- a/crates/ui-egui/src/canvas/bars.rs
++++ b/crates/ui-egui/src/canvas/bars.rs
+@@ -225,7 +225,7 @@ pub(super) fn notices(
+         Some((
+             IconId::new("triangle-alert"),
+             Tone::Warn,
+-            tl!("This is a dynamic XFA form, which PdfCraft can't display yet. What you see is the file's placeholder page.").to_string(),
++            tl!("This is a dynamic XFA form, which MyPdf can't display yet. What you see is the file's placeholder page.").to_string(),
+             false,
+         ))
+     } else if info.xfa == Some(pdfcraft_render::Xfa::Static) {
+@@ -324,13 +324,13 @@ fn cut_pages_bar(view: &mut DocView, ui: &mut egui::Ui) {
+     let n = cut.len();
+     let text = if n == 1 {
+         crate::i18n::fmt(
+-            tl!("Page {page} holds more content than PdfCraft can read: part of it isn't drawn, and only part of its text can be found or copied."),
++            tl!("Page {page} holds more content than MyPdf can read: part of it isn't drawn, and only part of its text can be found or copied."),
+             &[("page", &page)],
+         )
+     } else {
+         crate::i18n::fmt(
+             tl!(
+-                "{n} pages hold more content than PdfCraft can read, page {page} first: parts of them aren't drawn, and only part of their text can be found or copied."
++                "{n} pages hold more content than MyPdf can read, page {page} first: parts of them aren't drawn, and only part of their text can be found or copied."
+             ),
+             &[("n", &n.to_string()), ("page", &page)],
+         )
+diff --git a/crates/ui-egui/src/canvas/image_pick.rs b/crates/ui-egui/src/canvas/image_pick.rs
+index e1d032b..d9cb82d 100644
+--- a/crates/ui-egui/src/canvas/image_pick.rs
++++ b/crates/ui-egui/src/canvas/image_pick.rs
+@@ -196,7 +196,7 @@ mod picture_tests {
+         let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |cc| {
+             crate::PdfCraftApp::install_runtime(&cc.egui_ctx);
+             {
+-                let host = Host::builder(AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }).jobs(host_jobs).build();
++                let host = Host::builder(AppInfo { id: "pdfcraft", name: "MyPdf", version: "0" }).jobs(host_jobs).build();
+                 let services = crate::AppServices::new(
+                     Wake::none(),
+                     craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::SystemClipboard::new()),
+@@ -347,13 +347,13 @@ pub(crate) fn show_picked(ui: &mut egui::Ui, body: &PageBody<'_>, session: &Page
+ pub(crate) fn safe_name(s: &str) -> String {
+     let cleaned: String = s.chars().map(|c| if c.is_control() || r#"/\:*?"<>|"#.contains(c) { '_' } else { c }).take(80).collect();
+     let cleaned = cleaned.trim().trim_matches('.').to_string();
+-    if cleaned.is_empty() { "PdfCraft".into() } else { cleaned }
++    if cleaned.is_empty() { "MyPdf".into() } else { cleaned }
+ }
+ 
+ /// The per-user folder that holds the file of the last Copy Image in Original Format: `Clipboard`
+ /// in the portable data folder in portable mode ([`crate::settings::portable_dir`]), otherwise the platform's
+-/// per-user cache folder: `~/Library/Caches/PdfCraft/Clipboard` (macOS),
+-/// `%LOCALAPPDATA%\PdfCraft\Clipboard` (Windows), or `$XDG_CACHE_HOME/pdfcraft/clipboard` /
++/// per-user cache folder: `~/Library/Caches/MyPdf/Clipboard` (macOS),
++/// `%LOCALAPPDATA%\MyPdf\Clipboard` (Windows), or `$XDG_CACHE_HOME/pdfcraft/clipboard` /
+ /// `~/.cache/pdfcraft/clipboard` (others). Never the shared temporary folder, where another user
+ /// could plant a link or a folder of their own.
+ #[cfg(not(target_arch = "wasm32"))]
+@@ -364,9 +364,9 @@ fn clipboard_dir() -> Option<std::path::PathBuf> {
+     }
+     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from).filter(|p| p.is_absolute());
+     if cfg!(target_os = "macos") {
+-        env("HOME").map(|h| h.join("Library/Caches/PdfCraft/Clipboard"))
++        env("HOME").map(|h| h.join("Library/Caches/MyPdf/Clipboard"))
+     } else if cfg!(windows) {
+-        env("LOCALAPPDATA").map(|d| d.join("PdfCraft").join("Clipboard"))
++        env("LOCALAPPDATA").map(|d| d.join("MyPdf").join("Clipboard"))
+     } else {
+         env("XDG_CACHE_HOME").or_else(|| env("HOME").map(|h| h.join(".cache"))).map(|d| d.join("pdfcraft/clipboard"))
+     }
+@@ -387,7 +387,7 @@ fn is_copied_image_name(name: &str) -> bool {
+ }
+ 
+ /// Makes `dir` (a real folder, not a link, owned by us and private to us on Unix), removes the
+-/// earlier copies PdfCraft wrote there, and writes `bytes` as a new file `name`. Links are never
++/// earlier copies MyPdf wrote there, and writes `bytes` as a new file `name`. Links are never
+ /// followed and nothing else in the folder is touched.
+ #[cfg(not(target_arch = "wasm32"))]
+ fn write_clipboard_file(dir: &std::path::Path, name: &str, bytes: &[u8]) -> Result<std::path::PathBuf, String> {
+@@ -470,7 +470,7 @@ impl PdfCraftApp {
+         }
+     }
+ 
+-    /// Writes `bytes` to PdfCraft's private clipboard folder ([`clipboard_dir`]), replacing the
++    /// Writes `bytes` to MyPdf's private clipboard folder ([`clipboard_dir`]), replacing the
+     /// previous copy, and puts that file on the system clipboard, where it is newer than any copied
+     /// pages.
+     #[cfg(not(target_arch = "wasm32"))]
+@@ -500,7 +500,7 @@ mod tests {
+     #[test]
+     fn file_names_are_safe() {
+         assert_eq!(safe_name("a/b:c"), "a_b_c");
+-        assert_eq!(safe_name("  ..  "), "PdfCraft");
++        assert_eq!(safe_name("  ..  "), "MyPdf");
+         assert_eq!(safe_name("Relazione 2026"), "Relazione 2026");
+     }
+ 
+@@ -525,7 +525,7 @@ mod tests {
+         std::fs::write(dir.join("Old p1 img1.png"), b"old").unwrap();
+         let path = write_clipboard_file(&dir, "New p2 img1.jpg", b"new").unwrap();
+         assert_eq!(std::fs::read(&path).unwrap(), b"new");
+-        assert!(dir.join("keep.txt").exists(), "files PdfCraft didn't write are kept");
++        assert!(dir.join("keep.txt").exists(), "files MyPdf didn't write are kept");
+         assert!(!dir.join("Old p1 img1.png").exists(), "the previous copy is removed");
+         assert!(write_clipboard_file(&dir, "../escape p1 img1.png", b"x").is_err());
+         #[cfg(unix)]
+diff --git a/crates/ui-egui/src/canvas/organize.rs b/crates/ui-egui/src/canvas/organize.rs
+index 611a78b..c4a79fe 100644
+--- a/crates/ui-egui/src/canvas/organize.rs
++++ b/crates/ui-egui/src/canvas/organize.rs
+@@ -205,7 +205,7 @@ pub(super) fn organize_grid(view: &mut DocView, doc: &pdfcraft_engine::Document,
+         view.organize = false;
+     }
+ 
+-    let pages = super::pictures::DocPages::new(cx.session, view.id);
++    let pages = super::pictures::DocPages::new(cx.session, view.id).themed(cx.ui);
+     let actions = [
+         (IconId::new("rotate_ccw"), CommandRef::new("page.rotate_ccw")),
+         (IconId::new("rotate_cw"), CommandRef::new("page.rotate")),
+diff --git a/crates/ui-egui/src/canvas/page_overlays.rs b/crates/ui-egui/src/canvas/page_overlays.rs
+index 8c5fc38..9b7d6b4 100644
+--- a/crates/ui-egui/src/canvas/page_overlays.rs
++++ b/crates/ui-egui/src/canvas/page_overlays.rs
+@@ -702,7 +702,7 @@ impl PageOverlays<'_> {
+                     pdfcraft_render::Format3d::U3d => tl!("3D model (U3D)"),
+                     pdfcraft_render::Format3d::Unknown => tl!("3D model"),
+                 };
+-                let notice = tl!("PdfCraft can't show 3D models yet");
++                let notice = tl!("MyPdf can't show 3D models yet");
+                 // Two centred lines, each elided to the visible part's width rather than cut.
+                 let line = visible.shrink2(Vec2::new(4.0, 0.0));
+                 let mid = line.center().y;
+diff --git a/crates/ui-egui/src/canvas/pictures.rs b/crates/ui-egui/src/canvas/pictures.rs
+index 57c0abf..6707fa8 100644
+--- a/crates/ui-egui/src/canvas/pictures.rs
++++ b/crates/ui-egui/src/canvas/pictures.rs
+@@ -134,6 +134,7 @@ pub struct DocPages<'a> {
+     bytes: Arc<Vec<u8>>,
+     config: RenderConfig,
+     rotation: u16,
++    night: bool,
+     revisions: Option<&'a PageRevisions>,
+     reports: Option<RenderReports>,
+ }
+@@ -149,11 +150,24 @@ impl<'a> DocPages<'a> {
+             bytes: document.map(|d| d.display.clone()).unwrap_or_default(),
+             config: session.render_config(doc).unwrap_or_default(),
+             rotation: 0,
++            night: false,
+             revisions: None,
+             reports: None,
+         }
+     }
+ 
++    /// Follow the interface unless the reader chose explicit accessibility colors.
++    #[must_use]
++    pub(crate) fn themed(mut self, ui: &egui::Ui) -> Self {
++        self.night = self.config.reading_colors.params.is_none()
++            && craft::ui::runtime::env::Env::of(ui).view().mode() == craft::theme::Mode::Dark;
++        self
++    }
++
++    pub(crate) fn night(&self) -> bool {
++        self.night
++    }
++
+     /// Shows the pages turned by the view's rotation (degrees clockwise).
+     #[must_use]
+     pub fn rotated(mut self, degrees: u16) -> Self {
+@@ -178,7 +192,7 @@ impl<'a> DocPages<'a> {
+     fn revision_of(&self, page: usize, request: &ThumbRequest, print: Option<bool>) -> Revision {
+         let generation = self.revisions.map_or((self.generation, 0), |r| r.of(page));
+         let region = request.region.map(|r| [r.min.x.to_bits(), r.min.y.to_bits(), r.max.x.to_bits(), r.max.y.to_bits()]);
+-        Revision::of(&(self.id, generation, request.side, region, self.rotation, print))
++        Revision::of(&(self.id, generation, request.side, region, self.rotation, print, self.night && print.is_none()))
+     }
+ 
+     /// The job making `page` at `request`; `print` is `Some(grayscale)` for a print preview.
+@@ -205,6 +219,7 @@ impl<'a> DocPages<'a> {
+         // Installed faces draw on screen only: a print preview must match the printout.
+         let config = if print.is_some() { self.config.clone() } else { self.config.clone().on_screen() };
+         let tag = if print.is_some() { PRINT_TAG } else { 0 };
++        let night = self.night && print.is_none();
+         let whole_page = tile.is_none();
+         ThumbRender::Later(Box::new(move |cancel| {
+             if cancel.is_cancelled() {
+@@ -239,7 +254,8 @@ impl<'a> DocPages<'a> {
+             if size[0] == 0 || size[1] == 0 {
+                 return Err(LoadFailure::Unreadable);
+             }
+-            let image = turned(texture_image(size, out.rgba), rotation);
++            let rgba = if night { out.rgba.night_view() } else { out.rgba };
++            let image = turned(texture_image(size, rgba), rotation);
+             Ok(LoadedPicture::Image(if print == Some(true) { grayscale(image) } else { image }))
+         }))
+     }
+@@ -248,6 +264,7 @@ impl<'a> DocPages<'a> {
+ impl PageSource for DocPages<'_> {
+     fn page_revision(&self, page: usize) -> Option<PageRevision> {
+         let (document, page) = self.revisions?.of(page);
++        let document = if self.night { document ^ (1_u64 << 63) } else { document };
+         Some(PageRevision { document, page })
+     }
+ 
+diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
+index e3e1098..ffd5094 100644
+--- a/crates/ui-egui/src/chrome.rs
++++ b/crates/ui-egui/src/chrome.rs
+@@ -1,12 +1,9 @@
+ //! Window composition: the shell's title bar, mode bar, view rail, dock and page area.
+ 
+ use craft::behavior::{Cursor, CursorIcon, CursorPriority, IconId};
+-use craft::keymap::CommandRef;
+-use craft::menu::ThemeChoice;
+-use craft::theme::{ModeChoice, Variant};
++use craft::theme::Variant;
+ use craft::ui::buttons::{Button, IconButton};
+-use craft::ui::contract::{Bind, Outcome as _, Props as _, Show as _, ShowContainer as _};
+-use craft::ui::menu::{Menu, MenuItem};
++use craft::ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
+ use craft::ui::popover::DropVeil;
+ use craft::ui::runtime::env::WindowKey;
+ use craft::ui::runtime::windows::{WindowHit, WindowHost};
+@@ -32,8 +29,9 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     // Production's dialogs end with their buttons: no close x in the title row.
+     craft::ui::dialog::set_close_button(ui.ctx(), false);
+     let hidden = app.hidden_interface();
+-    let modes_visible = !hidden.mode_bar(app.native_menu.is_some());
+-    let window_ui = !hidden.window_ui;
++    let reading = app.reading_document();
++    let modes_visible = !reading && !app.reader_home() && !hidden.mode_bar(app.native_menu.is_some());
++    let window_ui = !reading && !app.reader_home() && !hidden.window_ui;
+     let fallback_rail = window_ui && !app.rail_controls_top && side_panels::rail_anchor(app).is_none();
+     // The view controls in a bar above the document (#5240): the bar is its own row, so it never covers the page.
+     let controls_bar = window_ui && app.rail_controls_top && app.active_ids().is_some() && !app.full_screen_document();
+@@ -71,6 +69,9 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+         .show(ui, app);
+     // PLAN: assumed `set_screen_mode(&mut self, ScreenMode)` (pdf-shell-w8)
+     app.set_screen_mode(out.screen_mode);
++    if !modes_visible && app.palette_open {
++        mode_bar::palette(app, ui);
++    }
+ }
+ 
+ /// The dock, under the veil that shows files held over the window. Files dropped on the window open as
+@@ -95,7 +96,11 @@ fn window_body(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+         if let Some(files) = files {
+             dropped = Some(files.files.clone());
+         }
+-        side_panels::dock(app, ui);
++        if app.reader_home() {
++            crate::home::show(app, ui);
++        } else {
++            side_panels::dock(app, ui);
++        }
+     });
+     if let Some(files) = dropped
+         && !app.combine_showing()
+@@ -113,50 +118,92 @@ fn window_body(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     }
+ }
+ 
+-/// The title bar: Home, the document tabs and Open, then the community, shortcuts, theme and
+-/// Preferences buttons. The window's caption buttons are the bar's own.
++/// The header owns its window actions. The shell still handles dragging and resizing.
+ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
++    use crate::home::{self, Page};
++    use egui::vec2;
+     let ctx = ui.ctx().clone();
+-    let (theme_icon, theme_label) = match app.theme_preference {
+-        ModeChoice::System => ("monitor", tl!("Use system setting")),
+-        ModeChoice::Light => ("sun", tl!("Light gray")),
+-        ModeChoice::Dark => ("moon", tl!("Dark gray")),
+-    };
+-    // The button names the choice it shows; a click steps to the next one.
+-    let theme_label = format!("{}: {theme_label}", tl!("Display theme"));
+-    let embedded = app.embedded;
+-    // The title bar sits a step darker than the menu and tool bars, so the shown tab, on the panel surface,
+-    // stands out from the rest and joins the bars under it (#9111, #10264).
+-    let out = TitleBar::new()
+-        .surface(SurfaceKind::Background)
++    let width = ui.available_width();
++    let t = home::Colors::of(ui);
++    let library = app.reader_home();
++    let reading = app.reading_document();
++    let page = app.library.page;
++    let rail = if library && !app.library.collapsed { home::side_width(width) } else { 0. };
++    let position = app.active_ids().and_then(|(i, id)| {
++        let count = app.session.get(id)?.info.pages.len();
++        Some(format!("{} / {}", (app.views.get(i)?.current() + 1).min(count), count))
++    });
++    let tools = library && page == Page::Tools;
++    let mut toggle = false;
++    let mut search = false;
++    let out = TitleBar::new().surface(SurfaceKind::Panel)
+         .trailing(|ui, _| {
+-            // One click to the community, from anywhere in the app (hidden in embedded mode, #2490).
+-            if !embedded {
+-                Button::command("help.discord")
+-                    .variant(Variant::GHOST)
+-                    .label("Discord")
+-                    .icon(IconId::new("messages-square"))
+-                    .tooltip(tl!("Join the ArtCraft Discord"))
+-                    .show(ui);
++            if reading
++                && width >= 960.
++                && let Some(p) = &position
++            {
++                craft::ui::display::Text::new(p.clone()).role(craft::theme::TypeRole::Caption).show(ui);
++                IconButton::command(IconId::new("zoom_out"), "view.zoom.out").show(ui);
++                IconButton::command(IconId::new("zoom_in"), "view.zoom.in").show(ui);
++            }
++            if width >= 1050. {
++                let r = ui.allocate_exact_size(vec2(if width > 1100. { 166. } else { 126. }, 27.), egui::Sense::hover()).0;
++                search = home::search(ui, r.translate(vec2(0., 5.)), "quick-search");
++            } else if width > 490. {
++                search = IconButton::new(IconId::new("search")).label(tl!("Search")).show(ui).clicked();
++            }
++            if !reading && !library && position.is_some() {
++                IconButton::command(IconId::new("book-open"), "view.read_mode").label(tl!("Read")).show(ui);
++            }
++            let variant = if tools { Variant::SECONDARY } else { Variant::GHOST };
++            if width >= 640. {
++                toggle = Button::new(tl!("Tools")).icon(IconId::new("wrench")).variant(variant).show(ui).clicked();
++            } else {
++                toggle = IconButton::new(IconId::new("wrench")).label(tl!("Tools")).show(ui).clicked();
++            }
++            if width >= 1150. {
++                Button::command("app.preferences").label(tl!("Settings")).variant(Variant::GHOST).icon(IconId::new("settings")).show(ui);
++            } else {
++                IconButton::command(IconId::new("settings"), "app.preferences").show(ui);
+             }
+-            IconButton::command(IconId::new("circle-help"), "help.shortcuts").show(ui);
+-            let theme_button = IconButton::command(IconId::new(theme_icon), ThemeChoice::NextMode.command()).label(theme_label.clone()).show(ui);
+-            let opener = theme_button.response().clone();
+-            Menu::context(tl!("Appearance"), &opener).show(ui, |ui, _| {
+-                let appearance = CommandRef::with_params("app.preferences", serde_json::json!({ "tab": "appearance" }));
+-                MenuItem::command(appearance).label(tl!("Appearance settings…")).show(ui);
+-            });
+-            IconButton::command(IconId::new("settings"), "app.preferences").show(ui);
+         })
+         .show(ui, |ui, _| {
+-            let home = app.active.is_none() && !app.combine_showing();
+-            if IconButton::new(IconId::new(HOME_ICON)).label(tl!("Home")).selected(home).show(ui).clicked() {
+-                app.active = None;
+-                app.combine_tab.focused = false;
++            let start = ui.cursor().left();
++            if library && rail > 0. {
++                let gap = (rail - start - (ui.cursor().left() - start) - 2.).max(0.);
++                let line = ui.allocate_exact_size(vec2(gap, 32.), egui::Sense::hover()).0;
++                ui.painter().vline(line.right(), line.y_range(), egui::Stroke::new(1., t.line));
++            }
++            if library && width > 710. {
++                let r = ui.allocate_exact_size(vec2(if page == Page::Recent { 191. } else { 155. }, 30.), egui::Sense::hover()).0;
++                let r = r.translate(vec2(0., 4.));
++                let base = r.left_center() + vec2(9., 0.);
++                home::text(ui, base, "MyPdf", 13., t.muted, 47.);
++                home::text(ui, base + vec2(48., 0.), "/", 14., t.muted, 11.);
++                home::icon(ui, base + vec2(71., 0.), page.symbol(), 16., t.ink);
++                home::text(ui, base + vec2(86., 0.), page.title(), 13., t.ink, r.width() - 95.);
++                if home::hit(ui, r, "breadcrumb", "Go to Home").clicked() {
++                    app.library_page(&ctx, Page::Home);
++                }
++            } else if width > 390. {
++                if IconButton::new(IconId::new(HOME_ICON)).label(tl!("Home")).show(ui).clicked() {
++                    app.library_page(&ctx, Page::Home);
++                }
+             }
+             doc_tabs::strip(app, ui, Place::Main);
+         })
+         .output;
++    if search {
++        if reading {
++            app.execute(&ctx, "edit.find");
++        } else {
++            app.palette_open = true;
++        }
++    }
++    if toggle {
++        app.library_toggle(&ctx);
++    }
++
+     // The current pin can report the move cursor under controls. Reuse the platform hit regions,
+     // which already exclude controls from the move band and identify the resize edges.
+     if let Some(at) = pointer::with_pass_pointer(&ctx, |pass| pass.hover)
+diff --git a/crates/ui-egui/src/chrome/doc_tabs.rs b/crates/ui-egui/src/chrome/doc_tabs.rs
+index 0237ba2..2c7e42d 100644
+--- a/crates/ui-egui/src/chrome/doc_tabs.rs
++++ b/crates/ui-egui/src/chrome/doc_tabs.rs
+@@ -10,7 +10,6 @@ use craft::behavior::{EditEvent, Flow, IconId, SelectionChange, keyed};
+ use craft::host::target::WindowState;
+ use craft::keymap::mnemonic::literal;
+ use craft::platform::open::CAN_REVEAL;
+-use craft::ui::buttons::Button;
+ use craft::ui::contract::overlay::Dismiss;
+ use craft::ui::contract::{
+     Bind, CollectionEvent, DropAt, DropKind, DropPlace, ListDrag, Props as _, ReorderRule, RowPreview, Show as _, ShowCollection as _,
+@@ -232,13 +231,7 @@ fn show_strip_row<'a>(
+         let shown_open = ui.scope_builder(builder, |ui| {
+             // The row clips to the tab line. Taller labels need the title bar's vertical clip.
+             ui.set_clip_rect(egui::Rect::from_x_y_ranges(ui.clip_rect().x_range(), bar_clip.y_range()));
+-            Button::command("file.open")
+-                .label(open_button_label())
+-                .variant(craft::theme::Variant::GHOST)
+-                .icon(IconId::new("plus"))
+-                .show(ui)
+-                .response
+-                .rect
++            craft::ui::buttons::IconButton::command(IconId::new("plus"), "file.open").label(open_button_label()).show(ui).response.rect
+         });
+         let drawn = shown_open.response.rect.width();
+         let open = shown_open.inner;
+diff --git a/crates/ui-egui/src/chrome/mode_bar.rs b/crates/ui-egui/src/chrome/mode_bar.rs
+index 9f8420b..59034a1 100644
+--- a/crates/ui-egui/src/chrome/mode_bar.rs
++++ b/crates/ui-egui/src/chrome/mode_bar.rs
+@@ -1,49 +1,21 @@
+-//! The top slot: the menus, the mode strip, the document buttons and the command search.
++//! Document menus, file actions and the shared command palette.
+ 
+-use std::borrow::Cow;
+-
+-use craft::behavior::{DisplayOrder, IconId, ItemSource, SelectionChange};
++use craft::behavior::IconId;
+ use craft::keymap::CommandRef;
+ use craft::ui::bars::{Bar, BarKind};
+-use craft::ui::buttons::{CommandSearch, IconButton};
+-use craft::ui::contract::{Bind, CollectionEvent, Pad, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
++use craft::ui::buttons::IconButton;
++use craft::ui::contract::{Bind, Pad, Show as _, ShowContainer as _};
+ use craft::ui::layout_components::Row;
+ use craft::ui::menu::{HelpEntry, SearchIndex, SearchWords, Synonyms};
+ use craft::ui::patterns::panels::CommandPalette;
+ use craft::ui::runtime::env::Env;
+-use craft::ui::tabs::{Tab, TabKind, TabStrip};
+-
+-use pdfcraft_engine::catalog::{Availability, TOOL_GROUPS};
+-
+-use crate::{Mode, PdfCraftApp};
+-
+-/// The modes the strip offers. Read is a View command, not a tab.
+-const MODES: [(Mode, &str); 4] = [(Mode::AllTools, "All tools"), (Mode::Edit, "Edit"), (Mode::Convert, "Convert"), (Mode::Sign, "E-Sign")];
+-
+-/// The mode labels, keyed by position.
+-struct ModeTabs;
+ 
+-impl DisplayOrder<usize> for ModeTabs {
+-    fn len(&self) -> usize {
+-        MODES.len()
+-    }
+-
+-    fn key(&self, at: usize) -> usize {
+-        at
+-    }
+-
+-    fn index_of(&self, key: &usize) -> Option<usize> {
+-        (*key < MODES.len()).then_some(*key)
+-    }
+ 
+-    fn text(&self, at: usize) -> Option<Cow<'_, str>> {
+-        MODES.get(at).map(|(_, label)| Cow::Borrowed(tl!(*label)))
+-    }
+-}
++use pdfcraft_engine::catalog::{Availability, TOOL_GROUPS};
+ 
+-impl ItemSource<usize> for ModeTabs {}
++use crate::PdfCraftApp;
+ 
+-/// Draw the menus, the mode strip and the buttons after it, then the command palette over them.
++/// Specialist workspaces keep file commands. Search and navigation live in the title bar.
+ pub(super) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     let hidden = app.hidden_interface();
+     let menus = app.native_menu.is_none() && !hidden.menubar;
+@@ -52,56 +24,24 @@ pub(super) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+             // The mode bar insets its controls by the control pad. Give the menu titles the same inset.
+             Row::new().pad(Pad::Control).show(ui, |ui, _| app.menu_bar_ui(ui));
+         }
+-        // Production replaces the search field with its icon when the field cannot keep its minimum width.
+-        let compact_search = ui.available_width() < 140.0 + 116.0;
+-        // Below room for the current mode, the search icon and the three document buttons, the buttons give way
+-        // (their commands stay in the menus and on their shortcuts) so the search never lands on the strip.
+-        let document_buttons = ui.available_width() >= 200.0;
+-        // A tab shows its tools panel. With the panel closed, no tab is selected, so the
+-        // framework can select the same workspace again by pointer, keyboard, or accessibility.
+-        let shown = MODES.iter().position(|(mode, _)| app.left_open() && *mode == app.mode);
++        let document_buttons = ui.available_width() >= 128.;
+         Bar::new(tl!("Modes"), BarKind::Tool)
+             .trailing(|ui, _| {
+                 if hidden.toolbar {
+                     return;
+                 }
+-                if compact_search {
+-                    IconButton::command(IconId::new("search"), "view.palette").label(tl!("Find tools and commands")).show(ui);
+-                } else {
+-                    CommandSearch::new("view.palette", tl!("Find tools and commands")).show(ui);
+-                }
+-                // Production puts the search first and the document buttons at the right edge.
+                 if document_buttons {
+                     IconButton::command(IconId::new("info"), "file.properties").show(ui);
+                     IconButton::command(IconId::new("save"), "file.save").show(ui);
+                     IconButton::command(IconId::new("printer"), "print.dialog").show(ui);
+                 }
+             })
+-            .show(ui, |ui, _| {
+-                if hidden.toolbar {
+-                    return;
+-                }
+-                // The bar lays its parts out along an unbounded row, so the strip takes its natural length (16.3).
+-                // With no menus before it the strip starts at the window edge: give it the panel inset.
+-                if !menus {
+-                    ui.add_space(Env::of(ui).tokens.space.pad.regular);
+-                }
+-                let strip = TabStrip::new(tl!("Modes")).kind(TabKind::Text).natural_height(true);
+-                let strip = match shown {
+-                    Some(at) => strip.shown(at),
+-                    None => strip,
+-                };
+-                let out = strip
+-                    .show_items(ui, &ModeTabs, &mut |key, _| Tab::new(tl!(MODES[*key % MODES.len()].1)).text_role(craft::theme::TypeRole::Label));
+-                for event in out.response.events {
+-                    if let CollectionEvent::Selection { change: SelectionChange::Set(keys), .. } = event
+-                        && let Some((mode, _)) = keys.last().and_then(|at| MODES.get(*at))
+-                    {
+-                        app.switch_mode(ui.ctx(), *mode, true);
+-                    }
+-                }
+-            });
++            .show(ui, |_, _| {});
+     });
++    palette(app, ui);
++}
++
++pub(super) fn palette(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     if app.palette_open {
+         let ctx = ui.ctx().clone();
+         let entries = palette_entries(app, &ctx);
+diff --git a/crates/ui-egui/src/commands.rs b/crates/ui-egui/src/commands.rs
+index e90e4b5..37b886c 100644
+--- a/crates/ui-egui/src/commands.rs
++++ b/crates/ui-egui/src/commands.rs
+@@ -281,15 +281,9 @@ impl PdfCraftApp {
+                 };
+                 self.set_theme_preference(next);
+             }
+-            "tools.expand" => self.expand_all_tools(ctx),
++            "tools.expand" => self.library_page(ctx, crate::home::Page::Tools),
+             "tools.collapse" => self.all_tools_full = false,
+-            "tools.all" => {
+-                if let Some(v) = active.and_then(|i| self.views.get_mut(i)) {
+-                    v.organize = false;
+-                }
+-                self.left = crate::LeftPanel::AllTools;
+-                self.enter_mode(ctx, Mode::AllTools);
+-            }
++            "tools.all" => self.library_page(ctx, crate::home::Page::Tools),
+             "bookmark.paste" => self.bookmark_action(ctx, crate::panels::BmAction::Paste { parent: Vec::new(), index: usize::MAX }),
+             "bookmark.expand_all" | "bookmark.collapse_all" | "bookmark.expand_level" => {
+                 let level = match id {
+@@ -481,6 +475,12 @@ impl PdfCraftApp {
+     }
+ 
+     fn execute_unguarded(&mut self, ctx: &egui::Context, id: &str) -> bool {
++        if id == "mypdf.open_tool" {
++            if let Some(tool) = self.library.pending.take() {
++                self.select_tool(ctx, tool);
++            }
++            return true;
++        }
+         // Paste is the framework's clipboard command, not a registered one: the pages take what
+         // the clipboard holds (objects, a picture or comment text).
+         if id == crate::menus::PASTE {
+@@ -559,11 +559,6 @@ impl PdfCraftApp {
+                     self.notify_tr("Security will be removed when you save");
+                 }
+             }
+-            link if pdfcraft_engine::links::for_command(link).is_some() => {
+-                if let Some(l) = pdfcraft_engine::links::for_command(link) {
+-                    self.open_url(l.url);
+-                }
+-            }
+             "app.preferences" => self.open_preferences(),
+             "protect.remove_hidden" => self.open_remove_hidden(),
+             "print.dialog" => self.commit_and_open_print(ctx),
+@@ -583,7 +578,6 @@ impl PdfCraftApp {
+             "optimize.reduce" => self.reduce_file_size(ctx),
+             "help.shortcuts" => self.open_shortcuts(ctx),
+             "help.about" => self.open_about(craft::ui::patterns::form_dialogs::AboutTab::default()),
+-            "help.check_updates" => self.check_for_updates(),
+             _ => return None,
+         }
+         Some(true)
+diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
+index 9e5fd72..24129da 100644
+--- a/crates/ui-egui/src/dialogs/about.rs
++++ b/crates/ui-egui/src/dialogs/about.rs
+@@ -5,40 +5,23 @@ use craft::ui::patterns::form_dialogs::{AboutImage, AboutInfo, AboutLink, AboutT
+ 
+ use crate::PdfCraftApp;
+ 
+-/// The ArtCraft mark, unmodified (AGENTS.md §1.2); the framework draws it through its SVG picture.
+-const MARK: &[u8] = include_bytes!("../../../../docs/brand/artcraft-mark.svg");
+-/// The ArtCraft wordmark for a light theme.
+-const LOGO: &[u8] = include_bytes!("../../../../docs/brand/artcraft-logo.svg");
+-/// The ArtCraft wordmark for a dark theme, which the light one would not read on.
+-const LOGO_WHITE: &[u8] = include_bytes!("../../../../docs/brand/artcraft-logo-white.svg");
++const MARK: &[u8] = include_bytes!("../../../../assets/mypdf/MyPdf.svg");
+ 
+ /// The address of the About window's Copy button. The framework's link row reports an activated link's
+ /// address and the app acts on it; this one is no web address, so it is never opened.
+ const COPY_LINK: &str = "pdfcraft:copy-version-info";
+ 
+-/// What the About tab shows: PdfCraft's name, blurb and version, the ArtCraft brand, and the community links
+-/// with the Copy version info action after them. `version` is the one the running app gives for itself, so
+-/// the tab shows the version that Copy version info copies.
++/// The local reader identity and version, with the original project credited.
+ fn info(version: Option<&str>) -> AboutInfo {
+     let info = AboutInfo::new(
+-        "PdfCraft",
+-        tl!("A clean-room, open-source PDF application written in Rust. MIT OR Apache-2.0."),
++        "MyPdf",
++        tl!("Personal edition based on PdfCraft. MIT OR Apache-2.0."),
+         pdfcraft_engine::build_info::version_reported(version),
+     )
+-    .mark(AboutImage::svg("ArtCraft", MARK))
+-    .part_of(AboutImage::svg("ArtCraft", LOGO).dark(LOGO_WHITE))
++    .mark(AboutImage::svg("MyPdf", MARK))
+     .built_with("Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)");
+     let copy = AboutLink::new(tl!("Copy version info").to_string(), COPY_LINK).icon(IconId::new("copy"));
+-    info.links(
+-        pdfcraft_engine::links::LINKS
+-            .iter()
+-            .enumerate()
+-            .map(|(i, l)| {
+-                let label = if i == 0 { tl!("Join our Discord") } else { tl!(l.label) };
+-                AboutLink::new(label.to_string(), l.url).icon(IconId::new(l.icon))
+-            })
+-            .chain(std::iter::once(copy)),
+-    )
++    info.links([copy])
+ }
+ 
+ impl PdfCraftApp {
+@@ -47,15 +30,13 @@ impl PdfCraftApp {
+         crate::dialogs::host::open(self, HostedAbout::new(info(self.build_version.as_deref()), crate::credits_data::credits()).tab(tab));
+     }
+ 
+-    /// Opens the link the user activated in the About window, the way the `help.*` link commands do.
++    /// Only the local copy action is available.
+     pub(crate) fn about_pass(&mut self, _ctx: &egui::Context) {
+         let Some(url) = self.dialogs.get_mut::<HostedAbout>().and_then(HostedAbout::take_link) else {
+             return;
+         };
+         if url == COPY_LINK {
+             self.copy_about_text();
+-        } else {
+-            self.open_url(&url);
+         }
+     }
+ 
+@@ -85,13 +66,10 @@ mod tests {
+     use super::PdfCraftApp;
+ 
+     #[test]
+-    fn about_community_links_keep_their_icons_and_destinations() {
++    fn about_only_offers_local_copy() {
+         let info = super::info(None);
+-        assert_eq!(info.links.len(), pdfcraft_engine::links::LINKS.len() + 1);
+-        for (shown, expected) in info.links.iter().zip(pdfcraft_engine::links::LINKS) {
+-            assert_eq!(shown.url, expected.url);
+-            assert_eq!(shown.icon, Some(craft::behavior::IconId::new(expected.icon)));
+-        }
++        assert_eq!(info.links.len(), 1);
++        assert_eq!(info.links[0].url, super::COPY_LINK);
+     }
+ 
+     #[test]
+@@ -119,7 +97,7 @@ mod tests {
+             app.drain_text_copies(&egui::Context::default());
+             let writes = recorded.lock().unwrap();
+             assert_eq!(writes.len(), 1);
+-            assert!(std::str::from_utf8(&writes[0]).unwrap().starts_with("PdfCraft "));
++            assert!(std::str::from_utf8(&writes[0]).unwrap().starts_with("MyPdf "));
+         }
+     }
+ }
+diff --git a/crates/ui-egui/src/dialogs/pin_tools.rs b/crates/ui-egui/src/dialogs/pin_tools.rs
+index c7b397d..28046e6 100644
+--- a/crates/ui-egui/src/dialogs/pin_tools.rs
++++ b/crates/ui-egui/src/dialogs/pin_tools.rs
+@@ -93,9 +93,9 @@ impl StackDialog for PinTools {
+     fn show(&mut self, ui: &mut Ui, _stack: &DialogStack) -> Option<DialogResult<()>> {
+         let pressed = Cell::new(None);
+         let Self { rows, query, pinned, .. } = self;
+-        let shown = Dialog::new(tl!("Pin tools to Home")).buttons([FooterButton::new(tl!("Done"), DialogRole::Accept)]).show(ui, |ui, _| {
++        let shown = Dialog::new(tl!("Pin tools")).buttons([FooterButton::new(tl!("Done"), DialogRole::Accept)]).show(ui, |ui, _| {
+             Stack::new().show(ui, |ui, _| {
+-                Text::new(tl!("Select tools to display on your Home page for quick access.")).show(ui);
++                Text::new(tl!("Select tools to show under Pinned Tools for quick access.")).show(ui);
+                 TextField::search(tl!("Search tools…"), Bind::bound(&mut *query)).show(ui);
+                 let texts = |i: &usize| {
+                     rows.get(*i).map(|r| vec![Label::from(r.label.clone()), Label::from(r.detail.clone()), Label::from(r.id)]).unwrap_or_default()
+diff --git a/crates/ui-egui/src/dialogs/preferences.rs b/crates/ui-egui/src/dialogs/preferences.rs
+index eb9571b..4f6e99a 100644
+--- a/crates/ui-egui/src/dialogs/preferences.rs
++++ b/crates/ui-egui/src/dialogs/preferences.rs
+@@ -72,7 +72,7 @@ impl AgentsPart {
+         self.draft.set(crate::agents::PAGE, &crate::agents::prefs_json(&self.saved));
+     }
+ 
+-    /// The draft key of PdfCraft's own consent.
++    /// The draft key of MyPdf's own consent.
+     fn connect_key() -> String {
+         format!("{}.{}", crate::agents::PAGE, crate::agents::CONNECT_AGENTS)
+     }
+@@ -98,7 +98,7 @@ impl AgentsPart {
+ 
+     /// The page: the framework's Agents page over the draft. With the suite's `AI-MCP` flag the
+     /// ArtCraft Launcher's switch decides and the page has none of its own; without it, *Let AI
+-    /// agents use this window* is PdfCraft's own consent
++    /// agents use this window* is MyPdf's own consent
+     /// ([`crate::agents::AgentPrefs::connect_agents`], off by default, as in PhotoCraft) above
+     /// Allow Agent Control and Control Port, then the agent folders and the closed-app choice
+     /// ([`Self::folder_rows`]). A tick an agent's input or a `--control` run sends is
+@@ -131,7 +131,7 @@ impl AgentsPart {
+     }
+ 
+     /// The agent folders and the closed-app choice, which the framework's page shows only with the
+-    /// suite's `AI-MCP` flag: without it PdfCraft's own consent lets agents into the window, and
++    /// suite's `AI-MCP` flag: without it MyPdf's own consent lets agents into the window, and
+     /// they use the same folders. Returns whether the draft changed.
+     fn folder_rows(&mut self, ui: &mut Ui) -> bool {
+         use craft::control::agents::WhenAppClosed;
+@@ -217,7 +217,7 @@ mod agents_tests {
+         let clipboard = craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::EventClipboard::new(|| 0, |_| Ok(0)));
+         let watch = craft::platform::watch::FileWatch::new(wake.clone());
+         let services = crate::AppServices::new(wake, clipboard, None, None, intake, watch);
+-        let info = craft::host::AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" };
++        let info = craft::host::AppInfo { id: "pdfcraft", name: "MyPdf", version: "0" };
+         let mut app = PdfCraftApp::with_host(Arc::new(craft::host::Host::builder(info).build()), services);
+         let saved = PrefsDraft::from_app(&app);
+         let dock = app.dock.clone();
+@@ -366,7 +366,7 @@ impl PrefsDraft {
+             reopen_last_session: false,
+             restore_last_view: true,
+             reload_changed_files: true,
+-            update_check_at_start: true,
++            update_check_at_start: false,
+             show_secured_notice: true,
+             show_signature_badges: true,
+             recent_limit: crate::RECENT_FILES_DEFAULT,
+@@ -375,13 +375,13 @@ impl PrefsDraft {
+             reading_colors: Default::default(),
+             custom_reading_colors: false,
+             custom_reading_params: None,
+-            default_mode: Mode::AllTools,
++            default_mode: Mode::Read,
+             view_defaults: ViewDefaults::default(),
+             full_screen_fill: true,
+             full_screen_escape_exits: true,
+             show_form_field_reminder: true,
+             highlight_fields: true,
+-            always_default_view: false,
++            always_default_view: true,
+             text_links: true,
+             selection_footer_percent: 0,
+             units: Unit::default(),
+@@ -737,7 +737,6 @@ impl PreferencesModel for Prefs<'_> {
+             ("general.reopen", PrefValue::Bool(v)) => d.reopen_last_session = v,
+             ("general.restore_view", PrefValue::Bool(v)) => d.restore_last_view = v,
+             ("general.reload", PrefValue::Bool(v)) => d.reload_changed_files = v,
+-            ("general.updates", PrefValue::Bool(v)) => d.update_check_at_start = v,
+             ("general.secured_notice", PrefValue::Bool(v)) => d.show_secured_notice = v,
+             ("general.signature_badges", PrefValue::Bool(v)) => d.show_signature_badges = v,
+             ("general.recent", PrefValue::Int(v)) => d.recent_limit = usize::try_from(v).unwrap_or(0).min(crate::RECENT_FILES_MAX),
+@@ -853,7 +852,7 @@ impl PreferencesModel for Prefs<'_> {
+             return false;
+         }
+         let before = self.selection.clone();
+-        // PdfCraft keeps its own appearance and no favourite themes (L-224).
++        // MyPdf keeps its own appearance and no favourite themes (L-224).
+         let Some(suite) = self.app.suite_view() else { return false };
+         let system_dark = craft::ui::runtime::env::system_appearance(self.ctx).appearance.mode == Some(craft::theme::Mode::Dark);
+         AppearancePage::new(&suite, Bind::bound(&mut *self.selection))
+@@ -1122,7 +1121,7 @@ impl Prefs<'_> {
+         {
+             rows.push(RowSpec::new(
+                 "general.reopen",
+-                tl!("Reopen the files that were open when PdfCraft last closed"),
++                tl!("Reopen the files that were open when MyPdf last closed"),
+                 RowKind::Bool(d.reopen_last_session),
+             ));
+             rows.push(RowSpec::new(
+@@ -1131,7 +1130,6 @@ impl Prefs<'_> {
+                 RowKind::Bool(d.restore_last_view),
+             ));
+             rows.push(RowSpec::new("general.reload", tl!("Reload documents when their files change on disk"), RowKind::Bool(d.reload_changed_files)));
+-            rows.push(RowSpec::new("general.updates", tl!("Check for updates when PdfCraft starts"), RowKind::Bool(d.update_check_at_start)));
+         }
+         rows.push(RowSpec::new("general.secured_notice", tl!("Show a notice when a document is secured"), RowKind::Bool(d.show_secured_notice)));
+         // Viewer chrome only: validation and the Signatures panel are the same either way (#4221).
+@@ -1207,7 +1205,7 @@ impl Prefs<'_> {
+             RowSpec::new("view.zoom", tl!("Custom zoom (%)"), RowKind::int((v.zoom * 100.0).round() as i64, 8..=6400)),
+             RowSpec::new("view.always", tl!("Always use my default zoom and page layout"), RowKind::Bool(d.always_default_view)),
+             RowSpec::new("view.text_links", tl!("Open web and email addresses written in the page text"), RowKind::Bool(d.text_links))
+-                .help(tl!("Only web (http, https) and email addresses open, and PdfCraft asks first, as for other links.")),
++                .help(tl!("Only web (http, https) and email addresses open, and MyPdf asks first, as for other links.")),
+             RowSpec::new(
+                 "view.selection_footer_percent",
+                 tl!("Footer excluded from text selection (% of page height)"),
+diff --git a/crates/ui-egui/src/dialogs/standards_ui.rs b/crates/ui-egui/src/dialogs/standards_ui.rs
+index 00f4eb3..477a851 100644
+--- a/crates/ui-egui/src/dialogs/standards_ui.rs
++++ b/crates/ui-egui/src/dialogs/standards_ui.rs
+@@ -95,7 +95,7 @@ impl PdfCraftApp {
+         crate::dialogs::host::open(self, dialog);
+     }
+ 
+-    /// What PdfCraft's checks find in the active document at the chosen level; `Err` when the
++    /// What MyPdf's checks find in the active document at the chosen level; `Err` when the
+     /// document's objects could not be read, so it was not checked.
+     fn pdfa_verify(&self) -> Option<Result<Vec<Issue>, String>> {
+         let (_, id) = self.active_ids()?;
+@@ -117,7 +117,7 @@ impl PdfCraftApp {
+         let left = issues.len();
+         self.notify(if left == 0 {
+             crate::i18n::fmt(
+-                tl!("PdfCraft's checks now find no problems for {level}. This is not a validator result. Save to keep the changes."),
++                tl!("MyPdf's checks now find no problems for {level}. This is not a validator result. Save to keep the changes."),
+                 &[("level", level.label())],
+             )
+         } else if left == 1 {
+@@ -191,7 +191,7 @@ impl StackDialog for PdfaDialog {
+                     }
+                     Some(Ok(v)) if v.is_empty() => {
+                         Text::new(crate::i18n::fmt(
+-                            tl!("PdfCraft's checks found no problems for {level}. This is not a validator result."),
++                            tl!("MyPdf's checks found no problems for {level}. This is not a validator result."),
+                             &[("level", f.level.label())],
+                         ))
+                         .show(ui);
+@@ -236,7 +236,7 @@ fn finding(id: u64, i: &Issue) -> Finding {
+ 
+ #[cfg(test)]
+ mod wording_tests {
+-    /// The Standards panel reports what PdfCraft's own checks found; only a run of an external
++    /// The Standards panel reports what MyPdf's own checks found; only a run of an external
+     /// validator can state the stronger thing, and none is recorded here.
+     #[test]
+     fn no_standards_panel_wording_claims_conformance() {
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 2449418..d726fd0 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -9,17 +9,16 @@
+ // The settings object in `persist` is one `json!` literal past the default limit of 128.
+ #![recursion_limit = "256"]
+ 
+-/// PdfCraft as craft-update knows it, with its 128 px icon and accent colour: the update
+-/// prompt shows both, and an AppImage's menu entry gets the icon.
++/// Isolated local identity for the shared update service.
+ #[cfg(not(target_arch = "wasm32"))]
+ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
+-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.pdfcraft.png")),
+-    accent: Some([0xb7, 0x02, 0x28]),
+-    ..craft::update::suite::PDFCRAFT
++    icon_png: Some(include_bytes!("../../../assets/mypdf/MyPdf.png")),
++    accent: Some([0x42, 0x34, 0xce]),
++    ..craft::update::app::App::new("mypdf", "MyPdf", "PDF reader", "")
+ };
+ 
+ /// PdfCraft as the framework's services know it (the host, About, recovery).
+-pub const APP_INFO: craft::host::AppInfo = craft::host::AppInfo { id: "pdfcraft", name: "PdfCraft", version: env!("CARGO_PKG_VERSION") };
++pub const APP_INFO: craft::host::AppInfo = craft::host::AppInfo { id: "pdfcraft", name: "MyPdf", version: env!("CARGO_PKG_VERSION") };
+ 
+ /// Translate an English UI string into the current language (see [`i18n`]).
+ macro_rules! tl {
+@@ -467,6 +466,7 @@ pub struct PdfCraftApp {
+     pub all_tools_expanded: bool,
+     /// The All tools view fills the workspace (its sidebar's expand button).
+     pub all_tools_full: bool,
++    pub(crate) library: home::Library,
+     pub all_tools_query: String,
+     /// The tab that showed when the expanded All tools view opened ([`Self::shown_tab`]). Another
+     /// tab coming to the front (Home, a document, Combine files) puts the view away.
+@@ -894,8 +894,6 @@ pub struct PdfCraftApp {
+     /// host's file), held while a prompt, dialog or open is under way so that they don't take its
+     /// place.
+     pub(crate) startup_files: Vec<(String, std::sync::Arc<[u8]>)>,
+-    /// The home screen's community card was closed; it comes back next launch (not remembered).
+-    pub community_card_closed: bool,
+     /// Embedded mode (web iframe with `?embedded`): hides external community links (#2490).
+     pub embedded: bool,
+     /// What draws the window, for the About window's Copy button (`GPU, name (backend, type)`); the host
+diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
+index 7778754..1199b0b 100644
+--- a/crates/ui-egui/src/menus.rs
++++ b/crates/ui-egui/src/menus.rs
+@@ -18,7 +18,7 @@ use crate::{PdfCraftApp, RightPanel};
+ pub(super) mod tab_context;
+ 
+ /// The app's name in the menus the layouts write (About, Hide, Quit).
+-pub(crate) const APP_NAME: &str = "PdfCraft";
++pub(crate) const APP_NAME: &str = "MyPdf";
+ 
+ /// Menu-only commands. The registry's commands keep their own ids.
+ pub(crate) const CUT: &str = "edit.cut";
+@@ -227,8 +227,7 @@ const SIGN: &[&str] = &[
+     "sign.panel",
+ ];
+ const WINDOW: &[&str] = &["view.next_tab", "view.previous_tab"];
+-const HELP: &[&str] =
+-    &["help.shortcuts", SEP, "help.app_page", "help.github", "help.website", "help.discord", SEP, "help.check_updates", SEP, "help.about"];
++const HELP: &[&str] = &["help.shortcuts", SEP, "help.about"];
+ 
+ /// Where the menu bar lists command `id`: the English titles of its menu and submenu, top menu first,
+ /// as [`MenuBar`] builds them. The shortcuts window groups its rows by them. `None` for a command
+diff --git a/crates/ui-egui/src/panels/pages.rs b/crates/ui-egui/src/panels/pages.rs
+index e896962..e6d5983 100644
+--- a/crates/ui-egui/src/panels/pages.rs
++++ b/crates/ui-egui/src/panels/pages.rs
+@@ -38,7 +38,7 @@ pub(super) fn body(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> PanelResult {
+         Text::new(crate::i18n::fmt(tl!("{n} pages selected"), &[("n", &count)])).show(ui);
+     }
+ 
+-    let source = crate::canvas::pictures::DocPages::new(&app.session, id).rotated(view.view.rotation);
++    let source = crate::canvas::pictures::DocPages::new(&app.session, id).themed(ui).rotated(view.view.rotation);
+     let before = view.thumbnail_zoom();
+     let mut zoom = f64::from(before);
+     let current = view.current();
+diff --git a/crates/ui-egui/src/panels/side_panels.rs b/crates/ui-egui/src/panels/side_panels.rs
+index 485f5b8..1a7f763 100644
+--- a/crates/ui-egui/src/panels/side_panels.rs
++++ b/crates/ui-egui/src/panels/side_panels.rs
+@@ -869,6 +869,9 @@ pub(crate) fn rail_anchor(app: &PdfCraftApp) -> Option<PanelId> {
+     if app.active.is_none() || app.full_screen_document() || app.hidden_interface().window_ui || (app.mode == Mode::AllTools && app.all_tools_full) {
+         return None;
+     }
++    if app.reading_document() {
++        return None;
++    }
+     let open = open_side(&app.dock);
+     let checked = app.active_ids().is_some_and(|(_, id)| app.a11y.report.as_ref().is_some_and(|(d, _)| *d == id));
+     dock_columns(&app.dock, rail_edge(app.rail_side)).iter().flat_map(|column| column.panels()).copied().find(|panel| {
+@@ -887,7 +890,7 @@ pub(crate) fn rail_anchor(app: &PdfCraftApp) -> Option<PanelId> {
+ /// the area's own actions first, then the ones the bodies requested. A pass applies only what it reported.
+ pub fn dock(app: &mut PdfCraftApp, ui: &mut Ui) {
+     let active = app.active.is_some();
+-    let read = app.mode == Mode::Read;
++    let read = app.mode == Mode::Read || app.reader_home();
+     // The expanded All tools view covers the panels but keeps the rail.
+     let expanded = app.mode == Mode::AllTools && app.all_tools_full;
+     // Full screen shows the document alone, and a document can hide the toolbars, the menu and the panels around it
+@@ -917,11 +920,13 @@ pub fn dock(app: &mut PdfCraftApp, ui: &mut Ui) {
+     // Home and Combine have no side panel and no toolbar, and Read mode hides the tools and the quick toolbar, not the
+     // navigation panels. A document that hides the window controls keeps the quick toolbar on its pages; full screen
+     // hides it (`hotbar_hidden`), and so does the expanded All tools view, which takes the pages' place.
++    let tool_selected = app.left != crate::LeftPanel::AllTools;
+     let shown = |panel: &PanelId| match panel {
+         PanelId::Document => true,
+         PanelId::Toolbar => toolbar,
+         _ if bare => false,
+-        PanelId::Tools => !read && !expanded,
++        PanelId::Tools => !read && !expanded && tool_selected,
++        _ if read => active && open == Some(*panel),
+         _ => active && !expanded && listed(panel),
+     };
+     refresh_specs(app, ui, &shown);
+diff --git a/crates/ui-egui/src/persist/recovery.rs b/crates/ui-egui/src/persist/recovery.rs
+index 0aff0c6..7ca40fd 100644
+--- a/crates/ui-egui/src/persist/recovery.rs
++++ b/crates/ui-egui/src/persist/recovery.rs
+@@ -25,9 +25,9 @@ use crate::PdfCraftApp;
+ /// How often unsaved changes are written to the recovery folder.
+ pub const AUTOSAVE_SECS: f64 = 60.0;
+ 
+-/// The folder an earlier PdfCraft kept its recovery entries in (the portable data folder's
+-/// `Recovery`, else `~/Library/Application Support/PdfCraft/Recovery` on macOS,
+-/// `%LOCALAPPDATA%\PdfCraft\Recovery` on Windows, `$XDG_DATA_HOME/pdfcraft/recovery` elsewhere).
++/// The folder an earlier MyPdf kept its recovery entries in (the portable data folder's
++/// `Recovery`, else `~/Library/Application Support/MyPdf/Recovery` on macOS,
++/// `%LOCALAPPDATA%\MyPdf\Recovery` on Windows, `$XDG_DATA_HOME/pdfcraft/recovery` elsewhere).
+ /// What a crash left there is adopted into the current folder.
+ pub fn default_dir() -> Option<PathBuf> {
+     if let Some(root) = crate::settings::nightly_profile_root() {
+@@ -38,9 +38,9 @@ pub fn default_dir() -> Option<PathBuf> {
+     }
+     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+     if cfg!(target_os = "macos") {
+-        env("HOME").map(|h| h.join("Library/Application Support/PdfCraft/Recovery"))
++        env("HOME").map(|h| h.join("Library/Application Support/MyPdf/Recovery"))
+     } else if cfg!(windows) {
+-        env("LOCALAPPDATA").map(|d| d.join("PdfCraft").join("Recovery"))
++        env("LOCALAPPDATA").map(|d| d.join("MyPdf").join("Recovery"))
+     } else {
+         env("XDG_DATA_HOME").or_else(|| env("HOME").map(|h| h.join(".local/share"))).map(|d| d.join("pdfcraft/recovery"))
+     }
+@@ -55,7 +55,7 @@ pub(crate) fn prepare_platform_recovery_dir() -> Option<PathBuf> {
+     }
+     let portable = crate::settings::portable_dir();
+     let mode = if portable.is_some() { SettingsMode::SelfContained } else { SettingsMode::Platform };
+-    let dir = recovery_dir("PdfCraft", "pdfcraft", portable.as_deref(), mode, |k| std::env::var_os(k))?;
++    let dir = recovery_dir("MyPdf", "pdfcraft", portable.as_deref(), mode, |k| std::env::var_os(k))?;
+     if let Some(legacy) = default_dir() {
+         let _ = adopt_legacy_recovery(&legacy, &dir);
+     }
+@@ -64,7 +64,7 @@ pub(crate) fn prepare_platform_recovery_dir() -> Option<PathBuf> {
+ 
+ /// The OCR Verify screen's per-language user dictionary folder, next to the recovery store:
+ /// the portable data folder's `Dictionary` in portable mode, otherwise
+-/// `…/PdfCraft/Dictionary` in the platform's per-user data folder. `None` where files are not
++/// `…/MyPdf/Dictionary` in the platform's per-user data folder. `None` where files are not
+ /// kept (the web build).
+ pub fn default_dictionary_dir() -> Option<PathBuf> {
+     if let Some(root) = crate::settings::nightly_profile_root() {
+@@ -75,9 +75,9 @@ pub fn default_dictionary_dir() -> Option<PathBuf> {
+     }
+     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+     if cfg!(target_os = "macos") {
+-        env("HOME").map(|h| h.join("Library/Application Support/PdfCraft/Dictionary"))
++        env("HOME").map(|h| h.join("Library/Application Support/MyPdf/Dictionary"))
+     } else if cfg!(windows) {
+-        env("LOCALAPPDATA").map(|d| d.join("PdfCraft").join("Dictionary"))
++        env("LOCALAPPDATA").map(|d| d.join("MyPdf").join("Dictionary"))
+     } else {
+         env("XDG_DATA_HOME").or_else(|| env("HOME").map(|h| h.join(".local/share"))).map(|d| d.join("pdfcraft/dictionary"))
+     }
+@@ -351,7 +351,7 @@ mod idle_tests {
+     pub(super) fn app_in(recovery: Option<&Path>) -> (PdfCraftApp, Arc<ScriptedFiles>, Arc<ManualJobs>) {
+         let files = Arc::new(ScriptedFiles::new());
+         let jobs = Arc::new(ManualJobs::new());
+-        let info = AppInfo { id: "pdfcraft", name: "PdfCraft", version: env!("CARGO_PKG_VERSION") };
++        let info = AppInfo { id: "pdfcraft", name: "MyPdf", version: env!("CARGO_PKG_VERSION") };
+         let host = Host::builder(info).jobs(jobs.clone()).files(files.clone()).build();
+         let wake = craft::host::Wake::none();
+         let clipboard = craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::SystemClipboard::new());
+diff --git a/crates/ui-egui/src/platform/updates.rs b/crates/ui-egui/src/platform/updates.rs
+index 642861f..bd3c9b7 100644
+--- a/crates/ui-egui/src/platform/updates.rs
++++ b/crates/ui-egui/src/platform/updates.rs
+@@ -12,9 +12,6 @@ use craft::update::updater::{Action, Status};
+ 
+ use crate::PdfCraftApp;
+ 
+-/// Where every PdfCraft release is listed.
+-pub const RELEASES_PAGE: &str = "https://github.com/storytold/pdfcraft/releases";
+-
+ impl PdfCraftApp {
+     /// Whether the app asks for a newer release on its first frame (off until the desktop app turns it on).
+     #[cfg(not(target_arch = "wasm32"))]
+@@ -28,7 +25,7 @@ impl PdfCraftApp {
+         #[cfg(not(target_arch = "wasm32"))]
+         self.updater.check_now();
+         #[cfg(target_arch = "wasm32")]
+-        self.open_url(RELEASES_PAGE);
++        self.notify_tr("Automatic updates are unavailable in this local build.");
+     }
+ 
+     /// One frame of the update flow, before the dialog host runs: starts the checks, drives the
+@@ -126,7 +123,7 @@ impl PdfCraftApp {
+             CheckChoice::Update => {
+                 self.updater.request_install(clean);
+             }
+-            CheckChoice::Download => self.open_url(RELEASES_PAGE),
++            CheckChoice::Download => self.updater.dismiss_status(),
+             CheckChoice::RestartToUpdate if clean => self.updater.restart_to_update(),
+             CheckChoice::RestartToUpdate => {
+                 self.updater.dismiss_status();
+diff --git a/crates/ui-egui/src/script_dialog.rs b/crates/ui-egui/src/script_dialog.rs
+index a2a0373..3c7afc1 100644
+--- a/crates/ui-egui/src/script_dialog.rs
++++ b/crates/ui-egui/src/script_dialog.rs
+@@ -202,7 +202,7 @@ impl StackDialog for ScriptPromptDialog {
+             if *password {
+                 prompt = prompt.tone(
+                     Tone::Warn,
+-                    tl!("This request comes from the document, not PdfCraft. Only enter a password if you trust this document.").to_string(),
++                    tl!("This request comes from the document, not MyPdf. Only enter a password if you trust this document.").to_string(),
+                 );
+             }
+             if !title.is_empty() {
+@@ -569,7 +569,7 @@ mod review13_ui_tests {
+ 
+     /// Create a native app over `files` with a visible synthetic blank document and no renderer.
+     fn app_over(ctx: &egui::Context, files: Arc<ScriptedFiles>) -> (PdfCraftApp, DocId) {
+-        let host = Host::builder(AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }).files(files).build();
++        let host = Host::builder(AppInfo { id: "pdfcraft", name: "MyPdf", version: "0" }).files(files).build();
+         let (intake, _) = FileIntake::new(Wake::none());
+         let clipboard = Clipboard::new(EventClipboard::new(|| 0, |_| Ok(0)));
+         let services = crate::AppServices::new(Wake::none(), clipboard, None, None, intake, FileWatch::new(Wake::none()).inline());
+diff --git a/crates/ui-egui/src/state.rs b/crates/ui-egui/src/state.rs
+index 9dec539..d515f67 100644
+--- a/crates/ui-egui/src/state.rs
++++ b/crates/ui-egui/src/state.rs
+@@ -370,7 +370,7 @@ pub const RECENT_FILES_DEFAULT: usize = 12;
+ /// The most Preferences can ask to keep.
+ pub const RECENT_FILES_MAX: usize = 50;
+ 
+-#[derive(serde::Serialize, serde::Deserialize)]
++#[derive(Clone, serde::Serialize, serde::Deserialize)]
+ pub struct RecentFile {
+     pub name: String,
+     pub path: String,
+diff --git a/crates/ui-egui/src/tools/content_ui.rs b/crates/ui-egui/src/tools/content_ui.rs
+index 17df62c..9b5bc7f 100644
+--- a/crates/ui-egui/src/tools/content_ui.rs
++++ b/crates/ui-egui/src/tools/content_ui.rs
+@@ -68,15 +68,15 @@ pub(crate) fn undrawable_message(c: char) -> String {
+     )
+ }
+ 
+-/// The warning after an edit that saved text its font can't draw: PdfCraft drew `?` for it (a form
++/// The warning after an edit that saved text its font can't draw: MyPdf drew `?` for it (a form
+ /// field, which other viewers redraw from its value, or a comment, where the `?` shows everywhere).
+ pub(crate) fn undrawn_message(n: &pdfcraft_engine::TextNotice) -> String {
+     let template = if n.redrawn_elsewhere {
+         tl!(
+-            "This field's font can't draw “{c}” ({code}), so PdfCraft shows ? in its place. The value is saved, and other PDF viewers redraw the field from it."
++            "This field's font can't draw “{c}” ({code}), so MyPdf shows ? in its place. The value is saved, and other PDF viewers redraw the field from it."
+         )
+     } else {
+-        tl!("The fonts PdfCraft writes with can't draw “{c}” ({code}), so it shows as ? in every PDF viewer. The text is saved.")
++        tl!("The fonts MyPdf writes with can't draw “{c}” ({code}), so it shows as ? in every PDF viewer. The text is saved.")
+     };
+     crate::i18n::fmt(template, &[("c", &n.ch.to_string()), ("code", &format!("U+{:04X}", u32::from(n.ch)))])
+ }
+diff --git a/crates/ui-egui/src/tools/fill_sign/scan.rs b/crates/ui-egui/src/tools/fill_sign/scan.rs
+index df4994e..7f5844c 100644
+--- a/crates/ui-egui/src/tools/fill_sign/scan.rs
++++ b/crates/ui-egui/src/tools/fill_sign/scan.rs
+@@ -302,7 +302,7 @@ impl ScanTabState {
+         self.collect(draft);
+ 
+         Text::new(tl!(
+-            "Sign a sheet of white paper and take a photo of it in bright, even light (use the flash). Choose the photo or drop it here: PdfCraft finds the signature and removes the paper."
++            "Sign a sheet of white paper and take a photo of it in bright, even light (use the flash). Choose the photo or drop it here: MyPdf finds the signature and removes the paper."
+         ))
+         .shade(Shade::Muted)
+         .show(ui);
+@@ -445,7 +445,7 @@ mod tests {
+         let wakes = Arc::new(AtomicUsize::new(0));
+         let mut state = scan_tab(jobs, 0, true, wakes);
+         let files = Arc::new(crate::confined_files::ConfinedFiles::new(Arc::new(craft::host::ScriptedFiles::held())));
+-        state.host = Arc::new(Host::builder(AppInfo { id: "pdfcraft", name: "PdfCraft", version: "test" }).files(files).build());
++        state.host = Arc::new(Host::builder(AppInfo { id: "pdfcraft", name: "MyPdf", version: "test" }).files(files).build());
+         state.pick = Some(crate::agent_scope::confine(Some(&crate::agent_scope::deny_all()), || {
+             state.host.files().pick(craft::host::PickRequest::open("signature.photo"))
+         }));
+@@ -470,7 +470,7 @@ mod tests {
+     /// The Scan tab over a queue of `lanes` lanes on `jobs`, which run only when the test says, and whose wakes `wakes`
+     /// counts; the tab runs the waiting scan itself or not.
+     fn scan_tab(jobs: Arc<ManualJobs>, lanes: usize, run_inline: bool, wakes: Arc<AtomicUsize>) -> ScanTabState {
+-        let host = Arc::new(Host::builder(AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }).jobs(jobs.clone()).build());
++        let host = Arc::new(Host::builder(AppInfo { id: "pdfcraft", name: "MyPdf", version: "0" }).jobs(jobs.clone()).build());
+         let wake = Wake::new(move || {
+             wakes.fetch_add(1, Ordering::Relaxed);
+         });
+diff --git a/crates/ui-egui/src/tools/measure_ui.rs b/crates/ui-egui/src/tools/measure_ui.rs
+index 2b2a7d8..b89d643 100644
+--- a/crates/ui-egui/src/tools/measure_ui.rs
++++ b/crates/ui-egui/src/tools/measure_ui.rs
+@@ -658,7 +658,7 @@ fn page_unit_of_kind(kind: UnitKind) -> Option<PageUnit> {
+ fn listing_notices(ui: &mut egui::Ui, listing: &measure::Listing) {
+     Notice::new(Tone::Neutral, crate::i18n::fmt(tl!("Saved measurements: {n}"), &[("n", &listing.measurements.len().to_string())])).show(ui);
+     if listing.truncated {
+-        Notice::new(Tone::Warn, tl!("PdfCraft reached its limit for reading measurements. Any later ones are not listed.")).show(ui);
++        Notice::new(Tone::Warn, tl!("MyPdf reached its limit for reading measurements. Any later ones are not listed.")).show(ui);
+     }
+     if !listing.unsupported.is_empty() {
+         let reasons: Vec<String> = listing
+@@ -943,7 +943,7 @@ fn export_csv(app: &mut PdfCraftApp) {
+             // Said once the file is written: a notice posted before the picker can be gone by the time it closes.
+             let incomplete = listing.truncated.then(|| {
+                 crate::i18n::fmt(
+-                    tl!("Incomplete export: PdfCraft reached its limit for reading measurements. The file has {n}; any later ones are missing."),
++                    tl!("Incomplete export: MyPdf reached its limit for reading measurements. The file has {n}; any later ones are missing."),
+                     &[("n", &listing.measurements.len().to_string())],
+                 )
+             });
+diff --git a/crates/ui-egui/tests/it/links.rs b/crates/ui-egui/tests/it/links.rs
+index c88a2a7..1820418 100644
+--- a/crates/ui-egui/tests/it/links.rs
++++ b/crates/ui-egui/tests/it/links.rs
+@@ -20,20 +20,11 @@ fn harness(setup: impl FnOnce(&mut PdfCraftApp) + 'static) -> Harness<'static, P
+ }
+ 
+ #[test]
+-fn home_community_card_closes_for_this_run() {
+-    let mut h = harness(|_| {});
+-    let card = h.get_by_role_and_label(egui::accesskit::Role::Group, "Join the ArtCraft community");
+-    let close = card.get_by_label("Close");
+-    let close_rect = close.rect();
+-    let end_gap = card.rect().right() - close_rect.right();
+-    assert!(end_gap >= 0.0 && end_gap < close_rect.width(), "Close sits just inside the card's trailing edge");
+-    close.click();
+-    h.run_steps(2);
+-    assert!(h.state().community_card_closed);
+-    assert!(h.query_by_label("Join the ArtCraft community").is_none());
+-    assert!(h.query_by_label("Join our Discord").is_none());
+-    // Not remembered: a fresh app shows the card again.
+-    assert!(!crate::control::new_app().community_card_closed);
++fn home_has_no_external_promotions() {
++    let h = harness(|_| {});
++    for label in ["Join the ArtCraft community", "Join our Discord", "Discord", "PdfCraft on GitHub", "ArtCraft website"] {
++        assert!(h.query_by_label(label).is_none(), "{label}");
++    }
+ }
+ 
+ /// Runs frames until the node labelled `label` exists and has stopped moving, then returns it. A table row is named by
